@@ -371,3 +371,12 @@ textarea{min-height:110px;resize:vertical}
 .dl-block h4{color:var(--navy);font-size:1.08rem;margin:0 0 .2rem}
 .dl-block p{margin:0 0 .7rem;color:#4a5568;font-size:.93rem}
 .tag.navy{background:#e8eef8;color:var(--navy);border-color:#d3def0}
+@media (max-width:600px){
+  .dl-block .mat-table th:nth-child(1){width:30%}
+  .dl-block .mat-table th:nth-child(2){width:34%}
+  .dl-block .mat-table th:nth-child(3){width:18%}
+  .dl-block .mat-table td{overflow-wrap:anywhere}
+  .dl-block .mat-table td.actions .btn{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+  .dl-block .btn-ico{stroke:#fff}
+  .mat-table .btn-ghost .btn-ico{stroke:var(--navy)}
+}
