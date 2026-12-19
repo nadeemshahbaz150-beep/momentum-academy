@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+
+Sitemap: https://nadeemshahbaz150-beep.github.io/momentum-academy/sitemap.xml
