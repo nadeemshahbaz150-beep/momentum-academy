@@ -356,3 +356,8 @@ textarea{min-height:110px;resize:vertical}
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 @media print{.wa-float,.site-header,.site-footer{display:none}}
+
+/* Sir's chosen About & Faculty photo: show the full photo, no cropping */
+.about-photo img[src*="sir_about_faculty_19dec"]{aspect-ratio:auto;object-fit:contain;height:auto}
+.faculty .photo.tall:has(img[src*="sir_about_faculty_19dec"]){height:auto;aspect-ratio:1152/1728}
+.faculty .photo.tall img[src*="sir_about_faculty_19dec"]{object-fit:contain}
