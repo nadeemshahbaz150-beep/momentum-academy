@@ -29,7 +29,7 @@
       var inp = document.getElementById(b.getAttribute("data-pw"));
       var show = inp.type === "password";
       inp.type = show ? "text" : "password";
-      b.textContent = show ? "Chhupayein" : "Dikhayein";
+      b.textContent = show ? "Hide" : "Show";
     });
   });
 
@@ -49,18 +49,18 @@
     var p1 = document.getElementById("s-pass").value, p2 = document.getElementById("s-pass2").value;
     var ok = true;
     setErr("s-name"); setErr("s-mobile"); setErr("s-class"); setErr("s-pass"); setErr("s-pass2"); status("signup-status");
-    if (name.length < 2) { setErr("s-name", "Kripya apna naam likhein."); ok = false; }
-    if (!T.validPhone(mob)) { setErr("s-mobile", "Sahi 10 ank ka mobile number likhein."); ok = false; }
-    if (!cls) { setErr("s-class", "Kripya class chunein."); ok = false; }
-    if (p1.length < 4) { setErr("s-pass", "Password kam se kam 4 akshar ka ho."); ok = false; }
-    if (p1 !== p2) { setErr("s-pass2", "Dono password ek jaise nahi hain."); ok = false; }
+    if (name.length < 2) { setErr("s-name", "Please enter your name."); ok = false; }
+    if (!T.validPhone(mob)) { setErr("s-mobile", "Please enter a valid 10-digit mobile number."); ok = false; }
+    if (!cls) { setErr("s-class", "Please select your class."); ok = false; }
+    if (p1.length < 4) { setErr("s-pass", "Password must be at least 4 characters long."); ok = false; }
+    if (p1 !== p2) { setErr("s-pass2", "The two passwords do not match."); ok = false; }
     if (!ok) return;
     var users = T.readJSON(USERS, {});
-    if (users[mob]) { status("signup-status", "err", 'Is mobile number se account pehle se bana hai. <a href="login.html"><strong>Login karein</strong></a>.'); return; }
+    if (users[mob]) { status("signup-status", "err", 'An account with this mobile number already exists. <a href="login.html"><strong>Log in</strong></a>.'); return; }
     users[mob] = { name: name, mobile: mob, cls: cls, pass: hash(mob + ":" + p1), created: new Date().toISOString() };
-    if (!T.writeJSON(USERS, users)) { status("signup-status", "err", "Is browser mein data save nahi ho paaya. Kripya browser storage (cookies/site data) allow karein."); return; }
+    if (!T.writeJSON(USERS, users)) { status("signup-status", "err", "Data could not be saved in this browser. Please allow browser storage (cookies/site data)."); return; }
     T.writeJSON(SESSION, { mobile: mob, name: name });
-    status("signup-status", "ok", "Account ban gaya! Dashboard khul raha hai…");
+    status("signup-status", "ok", "Account created! Opening your dashboard…");
     setTimeout(function () { location.href = "dashboard.html"; }, 600);
   });
 
@@ -71,15 +71,15 @@
     var p = document.getElementById("l-pass").value;
     setErr("l-mobile"); setErr("l-pass"); status("login-status");
     var ok = true;
-    if (!T.validPhone(mob)) { setErr("l-mobile", "Sahi 10 ank ka mobile number likhein."); ok = false; }
-    if (!p) { setErr("l-pass", "Kripya password likhein."); ok = false; }
+    if (!T.validPhone(mob)) { setErr("l-mobile", "Please enter a valid 10-digit mobile number."); ok = false; }
+    if (!p) { setErr("l-pass", "Please enter your password."); ok = false; }
     if (!ok) return;
     var users = T.readJSON(USERS, {});
     var u = users[mob];
-    if (!u) { status("login-status", "err", 'Is device par is mobile number ka account nahi mila. <a href="signup.html"><strong>Signup karein</strong></a>.'); return; }
-    if (u.pass !== hash(mob + ":" + p)) { status("login-status", "err", "Password sahi nahi hai. Kripya dobara try karein."); return; }
+    if (!u) { status("login-status", "err", 'No account was found for this mobile number on this device. <a href="signup.html"><strong>Sign up</strong></a>.'); return; }
+    if (u.pass !== hash(mob + ":" + p)) { status("login-status", "err", "Incorrect password. Please try again."); return; }
     T.writeJSON(SESSION, { mobile: mob, name: u.name });
-    status("login-status", "ok", "Login safal! Dashboard khul raha hai…");
+    status("login-status", "ok", "Login successful! Opening your dashboard…");
     setTimeout(function () { location.href = nextUrl(); }, 400);
   });
 })();

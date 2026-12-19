@@ -27,16 +27,16 @@
     st.innerHTML = "";
     var ok = true, firstBad = null;
     function bad(id) { ok = false; if (!firstBad) firstBad = document.getElementById(id); }
-    if (name.length < 2) { setErr("e-name", "Kripya student ka naam likhein."); bad("e-name"); }
-    if (!phoneRaw) { setErr("e-phone", "Kripya phone number likhein."); bad("e-phone"); }
-    else if (!T.validPhone(phone)) { setErr("e-phone", "Sahi 10 ank ka Indian mobile number likhein (6, 7, 8 ya 9 se shuru)."); bad("e-phone"); }
-    if (!cls) { setErr("e-class", "Kripya class chunein."); bad("e-class"); }
-    if (!courseSel.value) { setErr("e-course", "Kripya course chunein."); bad("e-course"); }
+    if (name.length < 2) { setErr("e-name", "Please enter the student's name."); bad("e-name"); }
+    if (!phoneRaw) { setErr("e-phone", "Please enter your phone number."); bad("e-phone"); }
+    else if (!T.validPhone(phone)) { setErr("e-phone", "Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8 or 9)."); bad("e-phone"); }
+    if (!cls) { setErr("e-class", "Please select your class."); bad("e-class"); }
+    if (!courseSel.value) { setErr("e-course", "Please select a course."); bad("e-course"); }
     if (!ok) { firstBad.focus(); return; }
 
     var lines = [
-      "Namaste Sir, The Momentum Academy mein admission/enquiry ke liye:",
-      "Naam: " + name,
+      "Hello Sir, I would like to enquire about admission at The Momentum Academy:",
+      "Name: " + name,
       "Phone: " + phone,
       "Class: " + cls,
       "Preferred Course: " + course
@@ -44,7 +44,7 @@
     if (msg) lines.push("Message: " + msg);
     var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
     var w = window.open(url, "_blank", "noopener");
-    st.innerHTML = '<div class="alert alert-ok"><strong>Dhanyavaad, ' + T.esc(name) + '!</strong> Aapki enquiry WhatsApp par taiyaar hai. WhatsApp mein <strong>Send</strong> dabayein taaki enquiry academy (96533 18038) tak pahunch jaaye.' +
-      (w ? "" : ' Agar WhatsApp apne aap nahi khula, to <a href="' + url + '" target="_blank" rel="noopener"><strong>yahan click karke WhatsApp kholein</strong></a>.') + "</div>";
+    st.innerHTML = '<div class="alert alert-ok"><strong>Thank you, ' + T.esc(name) + '!</strong> Your enquiry is ready on WhatsApp. Please press <strong>Send</strong> in WhatsApp so that your enquiry reaches the academy (96533 18038).' +
+      (w ? "" : ' If WhatsApp did not open automatically, <a href="' + url + '" target="_blank" rel="noopener"><strong>click here to open WhatsApp</strong></a>.') + "</div>";
   });
 })();

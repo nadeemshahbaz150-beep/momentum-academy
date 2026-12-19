@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="hi-Latn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Student Login | The Momentum Academy</title>
-<meta name="description" content="The Momentum Academy student login (demo) – dashboard, notes, tests aur progress dekhne ke liye.">
+<meta name="description" content="The Momentum Academy student login (demo) – to view your dashboard, notes, tests and progress.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://nadeemshahbaz150-beep.github.io/momentum-academy/login.html">
 <meta name="theme-color" content="#0b2648">
@@ -12,14 +12,14 @@
 <meta property="og:site_name" content="The Momentum Academy">
 <meta property="og:locale" content="en_IN">
 <meta property="og:title" content="Student Login | The Momentum Academy">
-<meta property="og:description" content="The Momentum Academy student login (demo) – dashboard, notes, tests aur progress dekhne ke liye.">
+<meta property="og:description" content="The Momentum Academy student login (demo) – to view your dashboard, notes, tests and progress.">
 <meta property="og:url" content="https://nadeemshahbaz150-beep.github.io/momentum-academy/login.html">
 <meta property="og:image" content="https://nadeemshahbaz150-beep.github.io/momentum-academy/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Student Login | The Momentum Academy">
-<meta name="twitter:description" content="The Momentum Academy student login (demo) – dashboard, notes, tests aur progress dekhne ke liye.">
+<meta name="twitter:description" content="The Momentum Academy student login (demo) – to view your dashboard, notes, tests and progress.">
 <meta name="twitter:image" content="https://nadeemshahbaz150-beep.github.io/momentum-academy/assets/og-image.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -73,7 +73,7 @@
       <img src="assets/tma_logo_white.png" alt="The Momentum Academy logo" width="1848" height="1376">
       <span class="brand-text"><strong>The Momentum Academy</strong><span>Achieve Your Dream</span></span>
     </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu kholein"><span></span><span></span><span></span></button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
     <nav aria-label="Main navigation">
       <ul class="nav-links" id="nav-links">
         <li><a href="index.html">Home</a></li><li><a href="courses.html">Courses</a></li><li><a href="materials.html">Study Materials</a></li><li><a href="tests.html">Test Series</a></li><li><a href="results.html">Results</a></li><li><a href="notices.html">Notices</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a class="btn btn-gold btn-sm" href="login.html" data-auth-link aria-current="page">Student Login</a></li>
@@ -86,21 +86,21 @@
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> › Student Login</nav>
     <h1>Student Login</h1>
-    <p>Apne account mein login karke dashboard, notes aur tests dekhein.</p>
+    <p>Log in to your account to view your dashboard, notes and tests.</p>
   </div>
 </section>
 <section class="section">
   <div class="container auth-wrap">
     <div class="form-card">
       <div class="auth-tabs"><a href="login.html" class="active" aria-current="page">Login</a><a href="signup.html">Signup</a></div>
-      <p><span class="demo-badge">Demo login</span> <span class="hint">Yeh demo login hai. Aapka naam, mobile aur password sirf isi device ke browser (localStorage) mein save hote hain aur kahin nahi bheje jaate. Kripya yahan apna asli/zaroori password istemal na karein.</span></p>
+      <p><span class="demo-badge">Demo login</span> <span class="hint">This is a demo login. Your name, mobile number and password are saved only in this device's browser (localStorage) and are not sent anywhere. Please do not use your real or important password here.</span></p>
       <form id="login-form" novalidate>
         <div class="field"><label for="l-mobile">Mobile number <span class="req">*</span></label><input id="l-mobile" type="tel" inputmode="numeric" autocomplete="username" maxlength="15" required><span class="err" data-err-for="l-mobile"></span></div>
-        <div class="field mt-1"><label for="l-pass">Password <span class="req">*</span></label><div class="pw-wrap"><input id="l-pass" type="password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-pw="l-pass" aria-label="Password dikhayein">Dikhayein</button></div><span class="err" data-err-for="l-pass"></span></div>
-        <button class="btn btn-navy btn-block mt-2" type="submit">Login karein</button>
+        <div class="field mt-1"><label for="l-pass">Password <span class="req">*</span></label><div class="pw-wrap"><input id="l-pass" type="password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-pw="l-pass" aria-label="Show password">Show</button></div><span class="err" data-err-for="l-pass"></span></div>
+        <button class="btn btn-navy btn-block mt-2" type="submit">Log in</button>
         <div id="login-status" role="status" aria-live="polite"></div>
       </form>
-      <p class="text-center mt-2 hint">Naya account? <a href="signup.html"><strong>Signup karein</strong></a></p>
+      <p class="text-center mt-2 hint">New here? <a href="signup.html"><strong>Sign up</strong></a></p>
     </div>
   </div>
 </section>
@@ -109,7 +109,7 @@
   <div class="container footer-grid">
     <div>
       <img class="footer-logo" src="assets/tma_logo_white.png" alt="The Momentum Academy logo" width="1848" height="1376" loading="lazy">
-      <p>The Momentum Academy by Er. Shahbaz Nadeem – Maner, Bihar. Class 9–12 (CBSE &amp; Bihar Board), JEE Foundation aur NEET ki taiyaari ke liye.</p>
+      <p>The Momentum Academy by Er. Shahbaz Nadeem – Maner, Bihar. Class 9–12 (CBSE &amp; Bihar Board), JEE Foundation and NEET.</p>
       <div class="footer-social">
         <a href="https://www.instagram.com/nadeemshahbaz15/" target="_blank" rel="noopener" aria-label="Instagram – Er. Shahbaz Nadeem (@nadeemshahbaz15)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5zM17.8 6a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/></svg></a>
         <a href="https://www.instagram.com/momentum.academy.bihar/" target="_blank" rel="noopener" aria-label="Instagram – The Momentum Academy (@momentum.academy.bihar)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5zM17.8 6a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/></svg></a>
@@ -155,6 +155,6 @@
     <span>Maner, Bihar • Achieve Your Dream</span>
   </div>
 </footer>
-<a class="wa-float" href="https://wa.me/919653318038?text=Namaste%20Sir%2C%20mujhe%20The%20Momentum%20Academy%20ke%20baare%20mein%20jaankari%20chahiye." target="_blank" rel="noopener" aria-label="WhatsApp par sampark karein: 96533 18038"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.3.6 4.4 1.8 6.3L4 29l8-2.1c1.8 1 3.9 1.5 6 1.5 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.8c-1.9 0-3.7-.5-5.3-1.5l-.4-.2-4.7 1.2 1.3-4.6-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.5C5 9.5 9.9 4.7 16 4.7s11 4.8 11 10.2-4.9 9.9-11 9.9zm5.5-7.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.2s-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.5.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4z"/></svg><span class="lbl">WhatsApp par poochhein</span></a>
+<a class="wa-float" href="https://wa.me/919653318038?text=Hello%20Sir%2C%20I%20would%20like%20information%20about%20The%20Momentum%20Academy." target="_blank" rel="noopener" aria-label="Contact us on WhatsApp: 96533 18038"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.3.6 4.4 1.8 6.3L4 29l8-2.1c1.8 1 3.9 1.5 6 1.5 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.8c-1.9 0-3.7-.5-5.3-1.5l-.4-.2-4.7 1.2 1.3-4.6-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.5C5 9.5 9.9 4.7 16 4.7s11 4.8 11 10.2-4.9 9.9-11 9.9zm5.5-7.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.2s-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.5.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4z"/></svg><span class="lbl">Ask on WhatsApp</span></a>
 </body>
 </html>

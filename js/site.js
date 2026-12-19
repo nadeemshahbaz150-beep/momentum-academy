@@ -11,7 +11,7 @@
     toggle.addEventListener("click", function () {
       var open = links.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      toggle.setAttribute("aria-label", open ? "Menu band karein" : "Menu kholein");
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     });
     links.addEventListener("click", function (e) {
       if (e.target.closest("a")) { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
@@ -27,12 +27,12 @@
 
   // Notices (generic, non-dated)
   var NOTICES = [
-    { icon: "🎓", title: "Admission enquiry ke liye WhatsApp karein", text: 'Class 9–12, CBSE, Bihar Board, JEE Foundation aur NEET ke admission ki jaankari ke liye WhatsApp karein: <a href="' + WA + '" target="_blank" rel="noopener">96533 18038</a> ya <a href="enquiry.html">Enquiry Form</a> bharein.' },
-    { icon: "📚", title: "Naye notes Telegram group par", text: 'Academy ke naye notes aur study material Telegram academy group par share kiye jaate hain. <a href="' + TG + '" target="_blank" rel="noopener">Telegram group join karein</a>.' },
-    { icon: "📝", title: "Weekly Test", text: "Academy mein Weekly Test liya jaata hai, jisse students ki taiyaari ka niyamit moolyaankan hota hai." },
-    { icon: "💬", title: "24×7 Doubts Facility", text: 'Padhai ke dauraan koi bhi doubt ho to WhatsApp par poochh sakte hain: <a href="' + WA + '" target="_blank" rel="noopener">96533 18038</a>.' },
-    { icon: "🧪", title: "Online Practice Tests", text: 'Website par practice tests uplabdh hain – turant result aur answer review ke saath. <a href="tests.html">Test Series shuru karein</a>.' },
-    { icon: "📸", title: "Instagram par judein", text: 'Updates ke liye follow karein: <a href="https://www.instagram.com/momentum.academy.bihar/" target="_blank" rel="noopener">@momentum.academy.bihar</a> aur <a href="https://www.instagram.com/nadeemshahbaz15/" target="_blank" rel="noopener">@nadeemshahbaz15</a>.' }
+    { icon: "🎓", title: "WhatsApp us for admission enquiries", text: 'For information on admission to Class 9–12, CBSE, Bihar Board, JEE Foundation and NEET, WhatsApp us: <a href="' + WA + '" target="_blank" rel="noopener">96533 18038</a> or fill in the <a href="enquiry.html">Enquiry Form</a>.' },
+    { icon: "📚", title: "New notes on the Telegram group", text: 'The academy\'s new notes and study material are shared on the Telegram academy group. <a href="' + TG + '" target="_blank" rel="noopener">Join the Telegram group</a>.' },
+    { icon: "📝", title: "Weekly Test", text: "Weekly Tests are conducted at the academy to regularly assess students' preparation." },
+    { icon: "💬", title: "24×7 Doubts Facility", text: 'If you have any doubt while studying, you can ask on WhatsApp: <a href="' + WA + '" target="_blank" rel="noopener">96533 18038</a>.' },
+    { icon: "🧪", title: "Online Practice Tests", text: 'Practice tests are available on the website, with instant results and answer review. <a href="tests.html">Start the Test Series</a>.' },
+    { icon: "📸", title: "Connect with us on Instagram", text: 'Follow us for updates: <a href="https://www.instagram.com/momentum.academy.bihar/" target="_blank" rel="noopener">@momentum.academy.bihar</a> and <a href="https://www.instagram.com/nadeemshahbaz15/" target="_blank" rel="noopener">@nadeemshahbaz15</a>.' }
   ];
   window.TMA_NOTICES = NOTICES;
   document.querySelectorAll("[data-notices]").forEach(function (box) {
