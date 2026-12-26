@@ -380,3 +380,15 @@ textarea{min-height:110px;resize:vertical}
   .dl-block .btn-ico{stroke:#fff}
   .mat-table .btn-ghost .btn-ico{stroke:var(--navy)}
 }
+
+/* Class 12 CBSE test papers: keep Paper / Solutions labels visible on mobile so the two buttons can be told apart */
+@media (max-width:600px){
+  .dl-block.tp-block .mat-table .btn .lbl{display:inline;font-size:.72rem;line-height:1.1}
+  .dl-block.tp-block .mat-table td.actions .btn{min-width:0;padding:.4rem .45rem}
+  .dl-block.tp-block .btn-ico{display:none}
+  .dl-block.tp-block .mat-table .btn .lbl{white-space:nowrap}
+  .dl-block.tp-block .mat-table th:nth-child(1){width:22%}
+  .dl-block.tp-block .mat-table th:nth-child(2){width:26%}
+  .dl-block.tp-block .mat-table th:nth-child(3){width:24%}
+  .dl-block.tp-block .mat-table th:nth-child(4){width:28%}
+}
