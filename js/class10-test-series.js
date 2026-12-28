@@ -36,7 +36,7 @@
   // Flip any test status between "LIVE" and "LOCKED" in 1 line:
   const TEST_CONFIG = [
     // Phase 1 — Part-Syllabus Mastery (40M, 1.5h)
-    { id: "T1",  num: 1,  phase: "phase1", date: "2 Jan 2027",  day: "Sat", subject: "Maths",   title: "Maths Part 1",   syllabus: "Ch 1–5 (Real Numbers, Polynomials, Linear Eq., Quadratic Eq., AP)", marks: 40, durationMin: 90,  durationLabel: "1.5 Hours", status: "LIVE" },
+    { id: "T1",  num: 1,  phase: "phase1", date: "2 Jan 2027",  day: "Sat", subject: "Maths",   title: "Maths Part 1",   syllabus: "Ch 1–5 (Real Numbers, Polynomials, Linear Eq., Quadratic Eq., AP)", marks: 40, durationMin: 90,  durationLabel: "1.5 Hours", status: "LIVE", paperPdfUrl: "" },
     { id: "T2",  num: 2,  phase: "phase1", date: "4 Jan 2027",  day: "Mon", subject: "Science", title: "Science Part 1", syllabus: "Chemistry Ch 1–4 (Chemical Reactions, Acids-Bases, Metals, Carbon)", marks: 40, durationMin: 90,  durationLabel: "1.5 Hours", status: "LOCKED" },
     { id: "T3",  num: 3,  phase: "phase1", date: "6 Jan 2027",  day: "Wed", subject: "SST",     title: "SST Part 1",     syllabus: "Full History + Map Work", marks: 40, durationMin: 90,  durationLabel: "1.5 Hours", status: "LOCKED" },
     { id: "T4",  num: 4,  phase: "phase1", date: "8 Jan 2027",  day: "Fri", subject: "Maths",   title: "Maths Part 2",   syllabus: "Ch 6–10 (Triangles, Coordinate Geometry, Trigonometry, Circles)", marks: 40, durationMin: 90,  durationLabel: "1.5 Hours", status: "LOCKED" },
@@ -73,10 +73,10 @@
         exp: "HCF(65, 117) = 13. So 65m − 117 = 13 ⇒ 65m = 130 ⇒ m = 2.",
       },
       {
-        q: "The largest number which divides 70 and 125, leaving remainders 5 and 8 respectively, is:",
-        opts: ["13", "65", "875", "1750"],
+        q: "The HCF of 96 and 404 is:",
+        opts: ["4", "8", "12", "16"],
         ans: 0,
-        exp: "Required number = HCF(70 − 5, 125 − 8) = HCF(65, 117) = 13.",
+        exp: "By the Fundamental Theorem of Arithmetic, 96 = 2^5 × 3 and 404 = 2^2 × 101, so HCF = 2^2 = 4.",
       },
       {
         q: "If α and β are the zeroes of the quadratic polynomial p(x) = x² − 5x + 6, then the value of α + β − αβ is:",
@@ -115,19 +115,109 @@
         exp: "Substitute x = 2: 2(4) + 2k − 6 = 0 ⇒ 2 + 2k = 0 ⇒ k = −1.",
       },
       {
-        q: "The 11th term of the AP: −3, −1/2, 2, … is:",
-        opts: ["28", "22", "−38", "−48.5"],
-        ans: 1,
-        exp: "a = −3, d = (−1/2) − (−3) = 5/2. a₁₁ = a + 10d = −3 + 10(5/2) = −3 + 25 = 22.",
+        q: "Assertion (A): The decimal expansion of 23/(2^3 × 5^2) terminates.\nReason (R): A rational number p/q in lowest terms has a terminating decimal expansion if the prime factorisation of q is of the form 2^m × 5^n.",
+        opts: [
+          "Both A and R are true, and R is the correct explanation of A",
+          "Both A and R are true, but R is not the correct explanation of A",
+          "A is true, but R is false",
+          "A is false, but R is true",
+        ],
+        ans: 0,
+        exp: "The denominator is of the form 2^m × 5^n, so the decimal terminates. R is true and correctly explains A.",
+        kind: "ar",
       },
       {
-        q: "The sum of the first 20 odd natural numbers is:",
-        opts: ["200", "380", "400", "420"],
-        ans: 2,
-        exp: "Sum of first n odd natural numbers = n². For n = 20, sum = 20² = 400.",
+        q: "Assertion (A): The 10th term of the AP 5, 8, 11, … is 32.\nReason (R): The nth term of an AP is aₙ = a + (n − 1)d.",
+        opts: [
+          "Both A and R are true, and R is the correct explanation of A",
+          "Both A and R are true, but R is not the correct explanation of A",
+          "A is true, but R is false",
+          "A is false, but R is true",
+        ],
+        ans: 0,
+        exp: "a = 5, d = 3, a₁₀ = 5 + 9×3 = 32. R is the correct formula and explains A.",
+        kind: "ar",
       },
     ],
   };
+
+
+  // Part B — Subjective written questions for Test 1 (Maths Part 1, Ch 1–5). 30 Marks.
+  const SUBJECTIVE_QUESTIONS = {
+    T1: [
+      {
+        section: "B",
+        sectionTitle: "Section B — Very Short Answer",
+        marks: 2,
+        q: "Find the HCF and LCM of 12 and 18 using the Fundamental Theorem of Arithmetic, and verify that HCF × LCM = 12 × 18.",
+        orQ: "Show that 3 + 2√5 is irrational, given that √5 is irrational.",
+      },
+      {
+        section: "B",
+        sectionTitle: "Section B — Very Short Answer",
+        marks: 2,
+        q: "If one zero of the quadratic polynomial x² − 3x + k is 2, find the value of k.",
+      },
+      {
+        section: "B",
+        sectionTitle: "Section B — Very Short Answer",
+        marks: 2,
+        q: "Find the 10th term of the AP: 2, 7, 12, …",
+      },
+      {
+        section: "C",
+        sectionTitle: "Section C — Short Answer",
+        marks: 3,
+        q: "Prove that √3 is irrational.",
+        orQ: "Find the zeroes of the quadratic polynomial x² + 7x + 10, and verify the relationship between the zeroes and its coefficients.",
+      },
+      {
+        section: "C",
+        sectionTitle: "Section C — Short Answer",
+        marks: 3,
+        q: "Solve the pair of linear equations 2x + 3y = 11 and 2x − 4y = −24 by the substitution method, and hence find the value of m for which y = mx + 3.",
+      },
+      {
+        section: "D",
+        sectionTitle: "Section D — Long Answer",
+        marks: 5,
+        q: "A train travels 360 km at a uniform speed. If the speed had been 5 km/h more, it would have taken 1 hour less for the same journey. Find the speed of the train.",
+        orQ: "Solve the quadratic equation 2x² − 7x + 3 = 0 by the quadratic formula, and state the nature of its roots using the discriminant.",
+      },
+      {
+        section: "D",
+        sectionTitle: "Section D — Long Answer",
+        marks: 5,
+        q: "The sum of the 4th and 8th terms of an AP is 24, and the sum of the 6th and 10th terms is 44. Find the first three terms of the AP.",
+      },
+      {
+        section: "E",
+        sectionTitle: "Section E — Case-Based Study",
+        marks: 4,
+        caseText: "Case Study 1: A school library has two shelves. Shelf A has books arranged so that the number of books in the nth position follows an AP. The first term is 6 and the common difference is 4. Shelf B follows the AP 3, 8, 13, …",
+        parts: [
+          { label: "(i)", marks: 1, q: "Write the first three terms of the AP on Shelf A." },
+          { label: "(ii)", marks: 1, q: "Find the common difference of the AP on Shelf B." },
+          { label: "(iii)", marks: 2, q: "Find the 15th term of the AP on Shelf A.", orQ: "Find the sum of the first 10 terms of the AP on Shelf B." },
+        ],
+      },
+      {
+        section: "E",
+        sectionTitle: "Section E — Case-Based Study",
+        marks: 4,
+        caseText: "Case Study 2: In a class test, the marks of two students satisfy the pair of linear equations x + y = 14 and x − y = 4, where x and y are the marks of the two students.",
+        parts: [
+          { label: "(i)", marks: 1, q: "Write the given pair of equations in the form a₁x + b₁y + c₁ = 0 and a₂x + b₂y + c₂ = 0." },
+          { label: "(ii)", marks: 1, q: "Check whether this pair of linear equations is consistent." },
+          { label: "(iii)", marks: 2, q: "Solve the pair by the elimination method and find the marks of both students.", orQ: "Solve the pair by the substitution method and find the marks of both students." },
+        ],
+      },
+    ],
+  };
+
+  const MAX_COPY_FILE_BYTES = 5 * 1024 * 1024;
+  const MAX_COPY_FILES = 8;
+  const ALLOWED_COPY_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
   // =========================================================================
   // 2. STATE & STORAGE HELPERS
@@ -480,6 +570,12 @@
       startedAt: Date.now(),
       submitted: false,
       timerId: null,
+      view: "A",
+      files: [],
+      partAScore: null,
+      uploadNote: "",
+      lastAuto: false,
+      lastSyncNote: "",
     };
 
     const wrap = document.getElementById("pts-runner-wrap");
@@ -514,10 +610,261 @@
     el.classList.toggle("warn", runnerState.remainingSec <= 300);
   }
 
-  function renderRunnerQuestion() {
+
+  function partSwitcherHtml() {
+    const view = runnerState.view;
+    return '<p class="pts-syllabus-badge">Strictly CBSE 2026–27 Rationalised Syllabus • Official Section A–E Pattern (50% Competency Focus)</p>' +
+      '<div class="pts-part-tabs" role="tablist" aria-label="Test parts">' +
+      '<button type="button" class="pts-part-tab' + (view === "A" ? " active" : "") + '" data-part="A">Part A — Objective (10 Marks)</button>' +
+      '<button type="button" class="pts-part-tab' + (view === "B" ? " active" : "") + '" data-part="B">Part B — Subjective (30 Marks)</button>' +
+      '</div>';
+  }
+
+  function bindPartTabs(body) {
+    body.querySelectorAll("[data-part]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        runnerState.view = btn.getAttribute("data-part");
+        if (runnerState.view === "B") renderSubjectivePart();
+        else renderRunnerQuestion();
+      });
+    });
+  }
+
+  function paperButtonHtml(test) {
+    if (!test.paperPdfUrl) return "";
+    return '<p class="pts-paper-dl"><a class="btn btn-navy" href="' + escapeHtml(test.paperPdfUrl) + '" download>Download Question Paper (PDF)</a></p>';
+  }
+
+  function formatBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function currentPartAScore() {
+    if (!runnerState) return 0;
+    if (runnerState.partAScore !== null) return runnerState.partAScore;
+    let correct = 0;
+    runnerState.questions.forEach(function (q, idx) {
+      if (runnerState.answers[idx] === q.ans) correct += 1;
+    });
+    return correct;
+  }
+
+  function handwrittenWhatsAppHref() {
+    const student = runnerState.student;
+    const test = runnerState.test;
+    const scoreText = runnerState.submitted
+      ? (currentPartAScore() + " / 10")
+      : (currentPartAScore() + " / 10 (Part A not submitted yet)");
+    const msg = [
+      "Hello Sir, I am sending my handwritten copy for the Class 10 CBSE Board Paid Test Series.",
+      "",
+      "Student Name: " + student.name,
+      "Passcode: " + student.passcode,
+      "Test: " + test.title,
+      "Part A Objective Score: " + scoreText,
+      "",
+      "I am attaching clear photos / PDF of my handwritten answer copy in this chat."
+    ].join("\n");
+    return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
+  }
+
+  function copyWidgetHtml() {
+    const files = runnerState.files || [];
+    let list = "";
+    if (files.length) {
+      list = '<ul class="pts-file-list">';
+      files.forEach(function (item, idx) {
+        const thumb = item.preview
+          ? '<img src="' + item.preview + '" alt="">'
+          : '<span class="pts-file-pdf">PDF</span>';
+        list += '<li>' + thumb +
+          '<span class="pts-file-meta"><strong>' + escapeHtml(item.name) + '</strong><span>' + formatBytes(item.size) + '</span></span>' +
+          '<button type="button" class="pts-file-remove" data-remove-file="' + idx + '" aria-label="Remove ' + escapeHtml(item.name) + '">×</button></li>';
+      });
+      list += "</ul>";
+    } else {
+      list = '<p class="pts-file-empty">No file selected yet.</p>';
+    }
+    const note = runnerState.uploadNote
+      ? '<p class="pts-alert info" id="pts-upload-status">' + escapeHtml(runnerState.uploadNote) + '</p>'
+      : '<p class="pts-alert info hidden" id="pts-upload-status"></p>';
+    return '<div class="pts-copy-widget" id="pts-copy-widget">' +
+      '<h3>Handwritten Copy Submission</h3>' +
+      '<p class="pts-copy-help">Upload clear photos or a PDF of your handwritten copy. You can also send the same copy on WhatsApp.</p>' +
+      '<label class="pts-file-pick">Choose photos / PDF<input id="pts-copy-input" type="file" accept=".pdf,image/jpeg,image/png,image/webp" multiple></label>' +
+      list +
+      '<div class="pts-copy-actions">' +
+      '<button type="button" class="btn btn-navy" id="pts-upload-copy">Upload Handwritten Copy</button>' +
+      '<a class="btn btn-wa" id="pts-wa-copy" href="' + handwrittenWhatsAppHref() + '" target="_blank" rel="noopener">Send Handwritten Copy on WhatsApp (96533 18038)</a>' +
+      '</div>' + note +
+      '</div>';
+  }
+
+  function bindCopyWidget(body) {
+    const input = body.querySelector("#pts-copy-input");
+    if (input) {
+      input.addEventListener("change", function () {
+        const chosen = Array.from(input.files || []);
+        const problems = [];
+        chosen.forEach(function (file) {
+          const typeOk = ALLOWED_COPY_TYPES.indexOf(file.type) !== -1 || /\.(pdf|jpe?g|png|webp)$/i.test(file.name);
+          if (!typeOk) {
+            problems.push(file.name + " is not a PDF, JPG, PNG or WEBP file.");
+            return;
+          }
+          if (file.size > MAX_COPY_FILE_BYTES) {
+            problems.push(file.name + " is larger than 5 MB.");
+            return;
+          }
+          if (runnerState.files.length >= MAX_COPY_FILES) {
+            problems.push("You can upload up to " + MAX_COPY_FILES + " files.");
+            return;
+          }
+          const preview = file.type.indexOf("image/") === 0 ? URL.createObjectURL(file) : "";
+          runnerState.files.push({ file: file, name: file.name, size: file.size, type: file.type, preview: preview });
+        });
+        runnerState.uploadNote = problems.join(" ");
+        refreshCopyHost();
+      });
+    }
+    body.querySelectorAll("[data-remove-file]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const idx = Number(btn.getAttribute("data-remove-file"));
+        const item = runnerState.files[idx];
+        if (item && item.preview) URL.revokeObjectURL(item.preview);
+        runnerState.files.splice(idx, 1);
+        runnerState.uploadNote = "";
+        refreshCopyHost();
+      });
+    });
+    const uploadBtn = body.querySelector("#pts-upload-copy");
+    if (uploadBtn) uploadBtn.addEventListener("click", uploadHandwrittenCopy);
+  }
+
+  function refreshCopyHost() {
     if (!runnerState) return;
+    if (runnerState.submitted) renderResultScreen(runnerState.lastAuto, runnerState.lastSyncNote);
+    else if (runnerState.view === "B") renderSubjectivePart();
+    else renderRunnerQuestion();
+  }
+
+  function fileToBase64(file) {
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onload = function () {
+        const result = String(reader.result || "");
+        const comma = result.indexOf(",");
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = function () { reject(new Error("Could not read " + file.name)); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadHandwrittenCopy() {
+    if (!runnerState) return;
+    if (!runnerState.files.length) {
+      runnerState.uploadNote = "Please choose at least one photo or PDF of your handwritten copy.";
+      refreshCopyHost();
+      return;
+    }
+    if (!APPS_SCRIPT_URL || runnerState.student.mode === "demo") {
+      runnerState.uploadNote = "Online copy upload is not connected yet. Please use the Send Handwritten Copy on WhatsApp (96533 18038) button below and attach your photos or PDF in that chat.";
+      refreshCopyHost();
+      return;
+    }
+    runnerState.uploadNote = "Uploading handwritten copy…";
+    refreshCopyHost();
+    try {
+      const files = [];
+      for (const item of runnerState.files) {
+        files.push({
+          name: item.name,
+          mimeType: item.type || "application/octet-stream",
+          data: await fileToBase64(item.file),
+        });
+      }
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "upload_copy",
+          passcode: runnerState.student.passcode,
+          studentName: runnerState.student.name,
+          phone: runnerState.student.phone,
+          testId: runnerState.test.id,
+          testTitle: runnerState.test.title,
+          files: files,
+        }),
+      });
+      const data = await res.json();
+      runnerState.uploadNote = data.ok
+        ? "Handwritten copy uploaded successfully. It has been saved for CBSE step-marking."
+        : (data.message || "Upload failed. Please send the copy on WhatsApp 96533 18038.");
+    } catch (e) {
+      runnerState.uploadNote = "Could not upload the copy. Please send it on WhatsApp 96533 18038.";
+    }
+    refreshCopyHost();
+  }
+
+  function subjectiveQuestionsOnly() {
+    const test = runnerState.test;
+    const items = SUBJECTIVE_QUESTIONS[test.id] || SUBJECTIVE_QUESTIONS.T1;
+    let html = "";
+    let lastSection = "";
+    let qno = 0;
+    items.forEach(function (item) {
+      if (item.section !== lastSection) {
+        const group = items.filter(function (x) { return x.section === item.section; });
+        const total = group.reduce(function (sum, x) { return sum + x.marks; }, 0);
+        html += '<h3 class="pts-sec-title">' + escapeHtml(item.sectionTitle) + ' — ' + group.length + ' question' + (group.length === 1 ? "" : "s") + ' • ' + total + ' Marks</h3>';
+        lastSection = item.section;
+      }
+      qno += 1;
+      html += '<article class="pts-subj-q"><div class="pts-subj-meta"><span>Q' + qno + '</span><span>' + item.marks + ' Marks</span></div>';
+      if (item.caseText) html += '<p class="pts-case">' + escapeHtml(item.caseText) + '</p>';
+      if (item.q) html += '<p>' + escapeHtml(item.q) + '</p>';
+      if (item.orQ) html += '<p class="pts-or">OR</p><p>' + escapeHtml(item.orQ) + '</p>';
+      if (item.parts) {
+        item.parts.forEach(function (part) {
+          html += '<p><strong>' + escapeHtml(part.label) + '</strong> ' + escapeHtml(part.q) + ' <em>(' + part.marks + ' Mark' + (part.marks === 1 ? "" : "s") + ')</em></p>';
+          if (part.orQ) html += '<p class="pts-or">OR</p><p>' + escapeHtml(part.orQ) + ' <em>(' + part.marks + ' Marks)</em></p>';
+        });
+      }
+      html += '</article>';
+    });
+    return html;
+  }
+
+  function renderSubjectivePart() {
+    if (!runnerState || runnerState.submitted) return;
     const body = document.getElementById("pts-runner-content");
     if (!body) return;
+    runnerState.view = "B";
+    body.innerHTML = partSwitcherHtml() +
+      '<div class="pts-subjective">' +
+      '<div class="pts-part-head"><h2>Part B — Subjective (Written Questions — 30 Marks)</h2>' +
+      '<p>Handwritten copy submission • Total Test = 40 Marks (Part A 10 + Part B 30)</p></div>' +
+      paperButtonHtml(runnerState.test) +
+      '<p class="pts-write-note">Write answers neatly on notebook pages with your Name, Phone &amp; Passcode on Page 1, then upload clear photos / PDF of your handwritten copy below for CBSE step-marking.</p>' +
+      subjectiveQuestionsOnly() +
+      copyWidgetHtml() +
+      '<div class="pts-qactions"><button type="button" class="btn btn-locked" data-part="A">← Back to Part A</button>' +
+      '<button type="button" class="btn btn-gold" id="pts-submit-test">Submit Test</button></div>' +
+      '</div>';
+    bindPartTabs(body);
+    bindCopyWidget(body);
+    const subBtn = document.getElementById("pts-submit-test");
+    if (subBtn) subBtn.addEventListener("click", function () { submitActiveTest(false); });
+  }
+
+  function renderRunnerQuestion() {
+    if (!runnerState || runnerState.submitted) return;
+    const body = document.getElementById("pts-runner-content");
+    if (!body) return;
+    runnerState.view = "A";
 
     const questions = runnerState.questions;
     const answers = runnerState.answers;
@@ -543,17 +890,21 @@
     optsHtml += '</div>';
 
     body.innerHTML =
+      partSwitcherHtml() +
+      '<div class="pts-part-head"><h2>Part A — Section A (Online, 10 Marks)</h2><p>8 MCQs × 1 Mark + 2 Assertion–Reason MCQs × 1 Mark = 10 Marks • Instant auto-scoring</p></div>' +
+      paperButtonHtml(runnerState.test) +
       '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem;font-size:.9rem;color:var(--muted)">' +
       '<span>Question <strong>' + (currentIdx + 1) + '</strong> of ' + questions.length + '</span>' +
-      '<span>Answered: <strong>' + answeredCount + '/' + questions.length + '</strong> • 4 Marks each</span></div>' +
+      '<span>Answered: <strong>' + answeredCount + '/' + questions.length + '</strong> • 1 Mark each' + (q.kind === "ar" ? " • Assertion–Reason" : "") + '</span></div>' +
       navHtml +
-      '<div class="pts-qcard"><h3 style="margin:0;font-size:1.12rem;color:var(--navy-dark)">Q' + (currentIdx + 1) + '. ' + escapeHtml(q.q) + '</h3>' + optsHtml + '</div>' +
+      '<div class="pts-qcard"><h3 style="margin:0;font-size:1.12rem;color:var(--navy-dark);white-space:pre-line">Q' + (currentIdx + 1) + '. ' + escapeHtml(q.q) + '</h3>' + optsHtml + '</div>' +
       '<div class="pts-qactions">' +
       '<button type="button" class="btn btn-locked" id="pts-prev-q" ' + (currentIdx === 0 ? "disabled" : "") + '>← Previous</button>' +
       '<div style="display:flex;gap:.6rem;flex-wrap:wrap">' +
-      (currentIdx < questions.length - 1 ? '<button type="button" class="btn btn-navy" id="pts-next-q">Next Question →</button>' : "") +
+      (currentIdx < questions.length - 1 ? '<button type="button" class="btn btn-navy" id="pts-next-q">Next Question →</button>' : '<button type="button" class="btn btn-navy" data-part="B">Go to Part B — Subjective →</button>') +
       '<button type="button" class="btn btn-gold" id="pts-submit-test">Submit Test</button></div></div>';
 
+    bindPartTabs(body);
     body.querySelectorAll("[data-goto]").forEach(function (b) {
       b.addEventListener("click", function () {
         runnerState.currentIdx = Number(b.getAttribute("data-goto"));
@@ -585,19 +936,20 @@
     const answers = runnerState.answers;
     const startedAt = runnerState.startedAt;
 
-    const marksPerQ = Math.round(test.marks / questions.length);
     let correct = 0;
     questions.forEach(function (q, idx) {
       if (answers[idx] === q.ans) correct += 1;
     });
-    const score = correct * marksPerQ;
+    const score = correct; // Part A: 1 mark each = 10 marks
+    runnerState.partAScore = score;
+    runnerState.lastAuto = isAuto;
     const timeTakenSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
-    const pct = Math.round((score / test.marks) * 100);
+    const pct = Math.round((score / questions.length) * 100);
 
     saveLocalAttempt(student.passcode, test.id, {
       timestamp: new Date().toISOString(),
       score: score,
-      maxScore: test.marks,
+      maxScore: 10,
       timeTakenSec: timeTakenSec,
     });
 
@@ -618,7 +970,7 @@
             testId: test.id,
             testTitle: test.title,
             score: score,
-            maxScore: test.marks,
+            maxScore: 10,
             timeTakenSec: timeTakenSec,
             answersJson: JSON.stringify(answers),
           }),
@@ -645,20 +997,60 @@
         '</p><p style="margin:0;font-size:.86rem;color:var(--muted)"><em>Solution:</em> ' + escapeHtml(q.exp) + '</p></div>';
     });
 
-    const waShareText = "Hello Sir, I completed " + test.title + " (" + student.passcode + "). Name: " + student.name + ", Score: " + score + "/" + test.marks + " (" + pct + "%).";
+
+    runnerState.lastSyncNote = syncNote;
+    renderResultScreen(isAuto, syncNote);
+  }
+
+  function renderResultScreen(isAuto, syncNote) {
+    if (!runnerState) return;
+    const test = runnerState.test;
+    const student = runnerState.student;
+    const questions = runnerState.questions;
+    const answers = runnerState.answers;
+    const score = runnerState.partAScore === null ? 0 : runnerState.partAScore;
+    let correct = 0;
+    questions.forEach(function (q, idx) {
+      if (answers[idx] === q.ans) correct += 1;
+    });
+    const pct = Math.round((score / questions.length) * 100);
+    const timeTakenSec = Math.max(1, Math.round((Date.now() - runnerState.startedAt) / 1000));
+
+    const keys = ["A", "B", "C", "D"];
+    let reviewHtml = "";
+    questions.forEach(function (q, idx) {
+      const picked = answers[idx];
+      const isRight = picked === q.ans;
+      reviewHtml += '<div class="pts-review-item ' + (isRight ? "ok" : "bad") + '">' +
+        '<p style="margin:0 0 .35rem;font-weight:700;color:var(--navy-dark)">Q' + (idx + 1) + '. ' + escapeHtml(q.q) + '</p>' +
+        '<p style="margin:0 0 .25rem;font-size:.9rem">Your Answer: <strong>' +
+        (picked === null ? "Not Attempted" : keys[picked] + ". " + escapeHtml(q.opts[picked])) + '</strong>' +
+        (isRight ? " ✅" : ' ❌ • Correct: <strong>' + keys[q.ans] + '. ' + escapeHtml(q.opts[q.ans]) + '</strong>') +
+        '</p><p style="margin:0;font-size:.86rem;color:var(--muted)"><em>Solution:</em> ' + escapeHtml(q.exp) + '</p></div>';
+    });
+
+    const waShareText = "Hello Sir, I completed " + test.title + " (" + student.passcode + "). Name: " + student.name + ", Part A Objective Score: " + score + "/10.";
     const body = document.getElementById("pts-runner-content");
     if (body) {
       body.innerHTML =
         '<div class="pts-result-card">' +
         '<span class="pts-status live">' + (isAuto ? "Time Up — Auto-Submitted" : "Test Submitted") + '</span>' +
         '<h2 style="margin-top:.7rem">' + escapeHtml(test.title) + ' — Result</h2>' +
-        '<div class="pts-score-big">' + score + ' / ' + test.marks + '</div>' +
-        '<p style="font-size:1rem;color:var(--navy);font-weight:600;margin-bottom:.4rem">' + pct + '% • ' + correct + ' of ' + questions.length + ' Correct • Time Taken: ' + formatTime(timeTakenSec) + '</p>' +
-        '<p class="pts-alert info" style="max-width:600px;margin:.9rem auto">' + escapeHtml(syncNote) + '</p>' +
+        '<div class="pts-score-big">' + score + ' / 10</div>' +
+        '<p style="font-size:1rem;color:var(--navy);font-weight:600;margin-bottom:.4rem">Part A Objective Score • ' + pct + '% • ' + correct + ' of ' + questions.length + ' Correct • Time Taken: ' + formatTime(timeTakenSec) + '</p>' +
+        '<p style="margin:.4rem 0 0;color:var(--muted)">Part B Subjective (30 Marks) is checked from your handwritten copy with CBSE step-marking. Total Test = 40 Marks.</p>' +
+        '<p class="pts-alert info" style="max-width:600px;margin:.9rem auto">' + escapeHtml(syncNote || "") + '</p>' +
         '<div style="display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap;margin-top:1.1rem">' +
         '<button type="button" class="btn btn-navy" id="pts-close-runner">Back to 21-Test Dashboard</button>' +
         '<a class="btn btn-wa" href="https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waShareText) + '" target="_blank" rel="noopener">Share Score on WhatsApp</a>' +
-        '</div></div><h3 style="margin-bottom:.9rem">Question-wise Answer Review</h3>' + reviewHtml;
+        '</div></div>' +
+        '<div class="pts-subjective">' +
+        '<h2 style="margin-top:1.2rem">Part B — Subjective Questions (30 Marks)</h2>' +
+        '<p class="pts-write-note">Write answers neatly on notebook pages with your Name, Phone &amp; Passcode on Page 1, then upload clear photos / PDF of your handwritten copy below for CBSE step-marking.</p>' +
+        subjectiveQuestionsOnly() +
+        copyWidgetHtml() +
+        '</div>' +
+        '<h3 style="margin:1.4rem 0 .9rem">Part A — Question-wise Answer Review</h3>' + reviewHtml;
 
       const closeBtn = document.getElementById("pts-close-runner");
       if (closeBtn) {
@@ -669,6 +1061,7 @@
           runnerState = null;
         });
       }
+      bindCopyWidget(body);
     }
   }
 
