@@ -211,7 +211,7 @@
         if (isLive) {
           html += '<button type="button" class="btn btn-navy" data-attempt-test="' + t.id + '">Attempt Test →</button>';
         } else {
-          html += '<button type="button" class="btn btn-locked" data-register-test="' + t.id + '">🔒 Register ₹100</button>';
+          html += '<button type="button" class="btn btn-locked" data-register-test="' + t.id + '">🔒 Unlock All 21 Tests — ₹100</button>';
         }
         html += '</div></article>';
 
@@ -231,11 +231,6 @@
     container.querySelectorAll("[data-register-test]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const tid = btn.getAttribute("data-register-test");
-        const sel = document.getElementById("reg-test-select");
-        if (sel) {
-          sel.value = tid;
-          updateWhatsAppLink();
-        }
         const regEl = document.getElementById("register");
         if (regEl) regEl.scrollIntoView({ behavior: "smooth" });
       });
@@ -260,21 +255,14 @@
   // 4. WHATSAPP PRE-FILL REGISTRATION BOX
   // =========================================================================
   function populateTestDropdown() {
-    const sel = document.getElementById("reg-test-select");
-    if (!sel) return;
-    let opts = '<option value="ALL_21">Full 21-Test Series (All 3 Phases — Maths, Science &amp; SST)</option>';
-    TEST_CONFIG.forEach(function (t) {
-      const numStr = String(t.num).padStart(2, "0");
-      opts += '<option value="' + t.id + '">Test ' + numStr + ': ' + escapeHtml(t.date) + ' — ' + escapeHtml(t.title) + ' (₹100)</option>';
-    });
-    sel.innerHTML = opts;
+    const sel = document.getElementById("reg-series");
+    if (sel) sel.value = "Complete Class 10 CBSE 21-Test Series (₹100)";
   }
 
   function updateWhatsAppLink() {
     const nameEl = document.getElementById("reg-name");
     const classEl = document.getElementById("reg-class");
     const schoolEl = document.getElementById("reg-school");
-    const testEl = document.getElementById("reg-test-select");
     const previewEl = document.getElementById("reg-wa-preview");
     const linkEl = document.getElementById("reg-wa-btn");
     if (!linkEl) return;
@@ -282,9 +270,7 @@
     const name = (nameEl && nameEl.value.trim()) || "[Student Name]";
     const cls = (classEl && classEl.value.trim()) || "Class 10 (CBSE)";
     const school = (schoolEl && schoolEl.value.trim()) || "[School Name]";
-    const selectedLabel = testEl && testEl.selectedOptions[0]
-      ? testEl.selectedOptions[0].textContent
-      : "Full 21-Test Series";
+    const selectedLabel = "Complete Class 10 CBSE 21-Test Series (₹100)";
 
     const msg = [
       "Hello Sir, I want to register for The Momentum Academy Class 10th CBSE Board Paid Test Series (Jan–Feb 2027).",
@@ -292,7 +278,7 @@
       "Student Name: " + name,
       "Class: " + cls,
       "School: " + school,
-      "Selected Test/Series: " + selectedLabel,
+      "Series: " + selectedLabel,
       "",
       "I am attaching my UPI payment screenshot below. Please share my unique Student Passcode (TMA-XXXX)."
     ].join("\n");
@@ -303,7 +289,7 @@
 
   function initRegistrationForm() {
     populateTestDropdown();
-    ["reg-name", "reg-class", "reg-school", "reg-test-select"].forEach(function (id) {
+    ["reg-name", "reg-class", "reg-school"].forEach(function (id) {
       const el = document.getElementById(id);
       if (el) el.addEventListener("input", updateWhatsAppLink);
       if (el) el.addEventListener("change", updateWhatsAppLink);
@@ -397,7 +383,7 @@
     if (hasLocalAttempt(cleanCode, test.id)) {
       return {
         ok: false,
-        message: "Passcode " + cleanCode + " has already submitted " + test.title + ". Each student gets 1 attempt per test.",
+        message: "Passcode " + cleanCode + " has already submitted " + test.title + ". Each student gets 1 attempt for each test.",
         isDemo: true,
       };
     }

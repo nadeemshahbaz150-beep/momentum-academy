@@ -100,7 +100,7 @@ function doPost(e) {
     }
 
     if (hasSubmitted(submissionsSheet, passcode, testId)) {
-      return jsonOut({ ok: false, message: "You have already attempted this test with passcode " + passcode + ". Only 1 attempt is allowed per test." });
+      return jsonOut({ ok: false, message: "You have already attempted this test with passcode " + passcode + ". Only 1 attempt is allowed for each test." });
     }
 
     if (action === "verify") {

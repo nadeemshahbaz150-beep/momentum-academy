@@ -153,6 +153,8 @@
 /* Pricing & Registration */
 .pts-reg-section{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .pts-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem;margin-bottom:2rem}
+.pts-price-grid.pts-price-single{grid-template-columns:minmax(0,720px);justify-content:center}
+.pts-price-single .pts-price-card{padding:1.8rem 1.9rem}
 .pts-price-card{
   background:var(--bg);border:1.5px solid var(--line);border-radius:18px;
   padding:1.6rem;display:flex;flex-direction:column;gap:.75rem;
