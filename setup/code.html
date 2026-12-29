@@ -1,0 +1,377 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Copy Code</title>
+<style>body{font-family:sans-serif;margin:0;padding:16px;background:#0b2545;color:#fff;text-align:center}button{font-size:26px;padding:20px 30px;border:0;border-radius:14px;background:#f0b429;color:#0b2545;font-weight:bold;width:100%;max-width:500px}#ok{font-size:22px;margin:16px;color:#7CFC9A;min-height:30px}textarea{width:100%;height:50vh;font-size:11px;margin-top:10px}</style></head><body>
+<h2>Step 1: Code copy karein</h2><button onclick="cp()">COPY CODE</button><div id="ok"></div>
+<p>Button dabane ke baad Apps Script mein paste karein.</p>
+<textarea id="c" readonly>/**
+ * The Momentum Academy — Class 10th CBSE Board Paid Test Series (Jan–Feb 2027)
+ * Google Apps Script Backend for 1-Student = 1-Passcode (TMA-XXXX) &amp; 1-Attempt Lock
+ *
+ * Sheet 1 name: &quot;Students&quot;
+ * Columns: Passcode | Student_Name | Phone | School | ALL_21 | T1 | T2 | ... | T21
+ *   - Put &quot;PAID&quot; in ALL_21 for Full 21-Test Series students, OR put &quot;PAID&quot; in specific test columns (T1..T21).
+ *
+ * Sheet 2 name: &quot;Submissions&quot;
+ * Columns: Timestamp | Passcode | Student_Name | Phone | Test_ID | Test_Title | Score | Max_Score | Time_Taken_Sec | Answers_JSON | Copy_Link
+ *
+ * Deploy: Deploy -&gt; New deployment -&gt; Web app -&gt; Execute as: Me, Who has access: Anyone.
+ * Works both as a script bound to the Sheet (Extensions -&gt; Apps Script) and as a standalone script,
+ * because the Sheet is opened by ID below.
+ */
+
+// Google Sheet &quot;TMA Class 10 CBSE 2027 Test Series&quot;
+const SHEET_ID = &quot;10ukuM-ooqDYLz7LA2U7VflNffhEbwRSykA9OKJIQAaw&quot;;
+
+const STUDENTS_SHEET = &quot;Students&quot;;
+const SUBMISSIONS_SHEET = &quot;Submissions&quot;;
+const COPIES_ROOT_FOLDER = &quot;TMA_Handwritten_Copies&quot;;
+
+const MAX_COPY_FILES = 8;
+const MAX_COPY_FILE_BYTES = 5 * 1024 * 1024; // matches the 5 MB per-file limit on the website
+
+const STUDENT_HEADERS = (function () {
+  const h = [&quot;Passcode&quot;, &quot;Student_Name&quot;, &quot;Phone&quot;, &quot;School&quot;, &quot;ALL_21&quot;];
+  for (let i = 1; i &lt;= 21; i++) h.push(&quot;T&quot; + i);
+  return h;
+})();
+
+const SUBMISSION_HEADERS = [
+  &quot;Timestamp&quot;, &quot;Passcode&quot;, &quot;Student_Name&quot;, &quot;Phone&quot;,
+  &quot;Test_ID&quot;, &quot;Test_Title&quot;, &quot;Score&quot;, &quot;Max_Score&quot;, &quot;Time_Taken_Sec&quot;, &quot;Answers_JSON&quot;, &quot;Copy_Link&quot;
+];
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Open the spreadsheet: bound spreadsheet if available, otherwise by SHEET_ID. */
+function getSpreadsheet() {
+  let ss = null;
+  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) { ss = null; }
+  if (!ss &amp;&amp; SHEET_ID) ss = SpreadsheetApp.openById(SHEET_ID);
+  if (!ss) throw new Error(&quot;Spreadsheet not found. Set SHEET_ID in the script.&quot;);
+  return ss;
+}
+
+/** Simple health check: open the /exec URL in a browser. */
+function doGet(e) {
+  const out = { ok: true, service: &quot;TMA Class 10 CBSE 2027 Paid Test Series backend&quot; };
+  try {
+    const ss = getSpreadsheet();
+    out.sheet = ss.getName();
+    out.studentsTab = Boolean(ss.getSheetByName(STUDENTS_SHEET));
+    out.submissionsTab = Boolean(ss.getSheetByName(SUBMISSIONS_SHEET));
+  } catch (err) {
+    out.ok = false;
+    out.message = &quot;Server error: &quot; + err.message;
+  }
+  return jsonOut(out);
+}
+
+function getSheetOrInit(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  }
+  return sheet;
+}
+
+/** Read a POST body: JSON sent as text/plain (website) or application/json, or form fields. */
+function parsePayload(e) {
+  if (!e) return {};
+  const raw = e.postData &amp;&amp; e.postData.contents ? String(e.postData.contents) : &quot;&quot;;
+  if (raw.trim().charAt(0) === &quot;{&quot;) {
+    return JSON.parse(raw);
+  }
+  if (e.parameter &amp;&amp; e.parameter.payload) {
+    return JSON.parse(String(e.parameter.payload));
+  }
+  if (e.parameter &amp;&amp; e.parameter.action) {
+    return e.parameter;
+  }
+  if (raw) {
+    return JSON.parse(raw); // will throw -&gt; caught -&gt; JSON error
+  }
+  return {};
+}
+
+function cellText(v) {
+  if (v === null || v === undefined) return &quot;&quot;;
+  if (Object.prototype.toString.call(v) === &quot;[object Date]&quot;) return v.toISOString();
+  return String(v).trim();
+}
+
+/** Keep user-typed text literal in Sheets (no formula evaluation of names starting with = + - @). */
+function literalText(v) {
+  const s = String(v === null || v === undefined ? &quot;&quot; : v);
+  return /^[=+\-@]/.test(s) ? &quot;&#x27;&quot; + s : s;
+}
+
+function findStudentRow(studentsSheet, passcode) {
+  const values = studentsSheet.getDataRange().getValues();
+  if (values.length &lt; 2) return null;
+  const headers = values[0].map(h =&gt; cellText(h).toUpperCase());
+  const codeCol = headers.indexOf(&quot;PASSCODE&quot;);
+  if (codeCol === -1) return null;
+
+  for (let r = 1; r &lt; values.length; r++) {
+    if (cellText(values[r][codeCol]).toUpperCase() === passcode) {
+      const record = {};
+      headers.forEach((h, i) =&gt; { record[h] = cellText(values[r][i]); });
+      return record;
+    }
+  }
+  return null;
+}
+
+function isPaidValue(v) {
+  const s = String(v || &quot;&quot;).trim().toUpperCase();
+  return s === &quot;PAID&quot; || s === &quot;YES&quot; || s === &quot;TRUE&quot;;
+}
+
+function safeName(value) {
+  return String(value || &quot;student&quot;).replace(/[\\/:*?&quot;&lt;&gt;|]/g, &quot; &quot;).replace(/\s+/g, &quot; &quot;).trim().slice(0, 80) || &quot;student&quot;;
+}
+
+function getOrCreateFolder(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+function ensureCopyLinkColumn(sheet) {
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h =&gt; cellText(h));
+  let idx = headers.findIndex(h =&gt; h.toUpperCase() === &quot;COPY_LINK&quot;);
+  if (idx === -1) {
+    idx = headers.length;
+    sheet.getRange(1, idx + 1).setValue(&quot;Copy_Link&quot;);
+  }
+  return idx + 1;
+}
+
+function findSubmissionRowIndex(sheet, passcode, testId) {
+  const values = sheet.getDataRange().getValues();
+  if (values.length &lt; 2) return -1;
+  const headers = values[0].map(h =&gt; cellText(h).toUpperCase());
+  const codeCol = headers.indexOf(&quot;PASSCODE&quot;);
+  const testCol = headers.indexOf(&quot;TEST_ID&quot;);
+  if (codeCol === -1 || testCol === -1) return -1;
+  for (let r = 1; r &lt; values.length; r++) {
+    if (cellText(values[r][codeCol]).toUpperCase() === passcode &amp;&amp; cellText(values[r][testCol]).toUpperCase() === testId) {
+      return r + 1;
+    }
+  }
+  return -1;
+}
+
+/**
+ * 1-attempt lock: true when a row for this passcode + test has a recorded Score.
+ * A row created only by an early handwritten-copy upload (blank Score) does not count.
+ * Score 0 counts as submitted.
+ */
+function hasSubmitted(submissionsSheet, passcode, testId) {
+  const values = submissionsSheet.getDataRange().getValues();
+  if (values.length &lt; 2) return false;
+  const headers = values[0].map(h =&gt; cellText(h).toUpperCase());
+  const codeCol = headers.indexOf(&quot;PASSCODE&quot;);
+  const testCol = headers.indexOf(&quot;TEST_ID&quot;);
+  const scoreCol = headers.indexOf(&quot;SCORE&quot;);
+  if (codeCol === -1 || testCol === -1) return false;
+
+  for (let r = 1; r &lt; values.length; r++) {
+    const rowCode = cellText(values[r][codeCol]).toUpperCase();
+    const rowTest = cellText(values[r][testCol]).toUpperCase();
+    const scoreVal = scoreCol === -1 ? &quot;1&quot; : cellText(values[r][scoreCol]);
+    if (rowCode === passcode &amp;&amp; rowTest === testId &amp;&amp; scoreVal !== &quot;&quot;) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function normalizeMime(file) {
+  let mime = String(file.mimeType || &quot;&quot;).toLowerCase().trim();
+  if (mime === &quot;image/jpg&quot;) mime = &quot;image/jpeg&quot;;
+  if (!mime || mime === &quot;application/octet-stream&quot;) {
+    const n = String(file.name || &quot;&quot;).toLowerCase();
+    if (/\.pdf$/.test(n)) mime = &quot;application/pdf&quot;;
+    else if (/\.jpe?g$/.test(n)) mime = &quot;image/jpeg&quot;;
+    else if (/\.png$/.test(n)) mime = &quot;image/png&quot;;
+    else if (/\.webp$/.test(n)) mime = &quot;image/webp&quot;;
+  }
+  return mime;
+}
+
+function decodeBase64File(file, mime) {
+  let data = String(file.data || &quot;&quot;);
+  const comma = data.indexOf(&quot;,&quot;);
+  if (/^data:/i.test(data) &amp;&amp; comma &gt;= 0) data = data.slice(comma + 1); // strip &quot;data:...;base64,&quot; prefix if present
+  data = data.replace(/\s+/g, &quot;&quot;);
+  if (!data) return null;
+  const bytes = Utilities.base64Decode(data);
+  if (!bytes.length || bytes.length &gt; MAX_COPY_FILE_BYTES) return null;
+  return Utilities.newBlob(bytes, mime, safeName(file.name || &quot;copy&quot;));
+}
+
+function handleUploadCopy(payload, submissionsSheet, student, passcode, testId) {
+  const files = Array.isArray(payload.files) ? payload.files : [];
+  if (!files.length) {
+    return jsonOut({ ok: false, message: &quot;Please attach at least one PDF or image of the handwritten copy.&quot; });
+  }
+  if (files.length &gt; MAX_COPY_FILES) {
+    return jsonOut({ ok: false, message: &quot;You can upload up to &quot; + MAX_COPY_FILES + &quot; files.&quot; });
+  }
+  const studentName = String(payload.studentName || student[&quot;STUDENT_NAME&quot;] || &quot;Student&quot;);
+  const allowed = [&quot;application/pdf&quot;, &quot;image/jpeg&quot;, &quot;image/png&quot;, &quot;image/webp&quot;];
+
+  // Decode first so we don&#x27;t create empty folders for unsupported uploads.
+  const blobs = [];
+  files.forEach(function (file) {
+    const mime = normalizeMime(file || {});
+    if (allowed.indexOf(mime) === -1) return;
+    try {
+      const blob = decodeBase64File(file, mime);
+      if (blob) blobs.push(blob);
+    } catch (err) {
+      // skip unreadable file
+    }
+  });
+  if (!blobs.length) {
+    return jsonOut({ ok: false, message: &quot;No supported PDF, JPG, PNG or WEBP file (max 5 MB each) was received.&quot; });
+  }
+
+  const root = getOrCreateFolder(DriveApp.getRootFolder(), COPIES_ROOT_FOLDER);
+  const testFolder = getOrCreateFolder(root, safeName(testId));
+  const studentFolder = getOrCreateFolder(testFolder, safeName(passcode) + &quot;_&quot; + safeName(studentName));
+  const stamp = Utilities.formatDate(new Date(), &quot;Asia/Kolkata&quot;, &quot;yyyyMMdd_HHmmss&quot;);
+  const saved = [];
+  blobs.forEach(function (blob, i) {
+    blob.setName(stamp + &quot;_&quot; + (i + 1) + &quot;_&quot; + blob.getName());
+    saved.push(studentFolder.createFile(blob).getUrl());
+  });
+
+  const folderUrl = studentFolder.getUrl();
+  const copyCol = ensureCopyLinkColumn(submissionsSheet);
+  const rowIndex = findSubmissionRowIndex(submissionsSheet, passcode, testId);
+  if (rowIndex &gt; 0) {
+    const existing = cellText(submissionsSheet.getRange(rowIndex, copyCol).getValue());
+    const links = existing ? existing.split(&quot; | &quot;) : [];
+    if (links.indexOf(folderUrl) === -1) links.push(folderUrl);
+    submissionsSheet.getRange(rowIndex, copyCol).setValue(links.join(&quot; | &quot;));
+  } else {
+    // Copy uploaded before the score row exists: create a row with blank Score (does not trigger the lock).
+    submissionsSheet.appendRow([
+      new Date().toISOString(),
+      passcode,
+      literalText(studentName),
+      literalText(payload.phone || student[&quot;PHONE&quot;] || &quot;&quot;),
+      testId,
+      literalText(payload.testTitle || testId),
+      &quot;&quot;,
+      &quot;&quot;,
+      &quot;&quot;,
+      &quot;&quot;,
+      folderUrl,
+    ]);
+  }
+  return jsonOut({ ok: true, message: &quot;Handwritten copy saved.&quot;, copyLink: folderUrl, files: saved });
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  let locked = false;
+  try {
+    locked = lock.tryLock(20000);
+    if (!locked) {
+      return jsonOut({ ok: false, message: &quot;Server is busy. Please try again in a few seconds.&quot; });
+    }
+
+    let payload;
+    try {
+      payload = parsePayload(e);
+    } catch (parseErr) {
+      return jsonOut({ ok: false, message: &quot;Invalid request data.&quot; });
+    }
+    const action = String(payload.action || &quot;&quot;).trim().toLowerCase();
+    const passcode = String(payload.passcode || &quot;&quot;).trim().toUpperCase();
+    const testId = String(payload.testId || &quot;&quot;).trim().toUpperCase();
+
+    if (!passcode || !testId) {
+      return jsonOut({ ok: false, message: &quot;Passcode and Test ID are required.&quot; });
+    }
+    if (!/^T([1-9]|1[0-9]|2[01])$/.test(testId)) {
+      return jsonOut({ ok: false, message: &quot;Unknown Test ID.&quot; });
+    }
+
+    const ss = getSpreadsheet();
+    const studentsSheet = getSheetOrInit(ss, STUDENTS_SHEET, STUDENT_HEADERS);
+    const submissionsSheet = getSheetOrInit(ss, SUBMISSIONS_SHEET, SUBMISSION_HEADERS);
+
+    const student = findStudentRow(studentsSheet, passcode);
+    if (!student) {
+      return jsonOut({ ok: false, message: &quot;Invalid Passcode. Please check your TMA-XXXX code or contact Sir on WhatsApp 96533 18038.&quot; });
+    }
+
+    const isPaidAll = isPaidValue(student[&quot;ALL_21&quot;]);
+    const isPaidTest = isPaidValue(student[testId]);
+    if (!isPaidAll &amp;&amp; !isPaidTest) {
+      return jsonOut({ ok: false, message: &quot;This test (&quot; + testId + &quot;) is not unlocked for your passcode yet. Please pay ₹100 and share screenshot on WhatsApp 96533 18038.&quot; });
+    }
+
+    if (action === &quot;upload_copy&quot;) {
+      return handleUploadCopy(payload, submissionsSheet, student, passcode, testId);
+    }
+
+    if (action !== &quot;verify&quot; &amp;&amp; action !== &quot;submit&quot;) {
+      return jsonOut({ ok: false, message: &quot;Unknown action.&quot; });
+    }
+
+    if (hasSubmitted(submissionsSheet, passcode, testId)) {
+      return jsonOut({ ok: false, alreadySubmitted: true, message: &quot;You have already attempted this test with passcode &quot; + passcode + &quot;. Only 1 attempt is allowed for each test.&quot; });
+    }
+
+    if (action === &quot;verify&quot;) {
+      return jsonOut({
+        ok: true,
+        studentName: student[&quot;STUDENT_NAME&quot;] || payload.studentName || &quot;&quot;,
+        testId: testId,
+      });
+    }
+
+    // action === &quot;submit&quot;
+    const score = Number(payload.score);
+    const row = [
+      new Date().toISOString(),
+      passcode,
+      literalText(payload.studentName || student[&quot;STUDENT_NAME&quot;] || &quot;&quot;),
+      literalText(payload.phone || student[&quot;PHONE&quot;] || &quot;&quot;),
+      testId,
+      literalText(payload.testTitle || testId),
+      isFinite(score) ? score : 0,
+      Number(payload.maxScore) || 0,
+      Number(payload.timeTakenSec) || 0,
+      literalText(payload.answersJson || &quot;[]&quot;),
+    ];
+    const existingRow = findSubmissionRowIndex(submissionsSheet, passcode, testId);
+    if (existingRow &gt; 0) {
+      // Row created earlier by a copy upload (blank Score): fill it, keep Copy_Link (column 11).
+      submissionsSheet.getRange(existingRow, 1, 1, row.length).setValues([row]);
+    } else {
+      submissionsSheet.appendRow(row);
+    }
+    SpreadsheetApp.flush();
+    return jsonOut({ ok: true, message: &quot;Submission saved successfully.&quot; });
+  } catch (err) {
+    return jsonOut({ ok: false, message: &quot;Server error: &quot; + err.message });
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+</textarea>
+<script>function cp(){var t=document.getElementById('c');t.select();t.setSelectionRange(0,999999);
+var done=function(){document.getElementById('ok').textContent='✅ Code copy ho gaya! Ab Apps Script mein paste karein.'};
+if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand('copy');done()})}else{document.execCommand('copy');done()}}</script></body></html>
