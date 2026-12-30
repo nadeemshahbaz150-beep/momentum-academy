@@ -31,6 +31,18 @@
 <link rel="stylesheet" href="css/paid-test-series.css">
 <script defer src="js/site.js"></script>
 <script defer src="js/bseb-class10-test-series.js"></script>
+<!-- OneSignal web push -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "445a5056-2e9b-4f9e-b009-216a0d6e072f",
+      serviceWorkerPath: "momentum-academy/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/momentum-academy/" }
+    });
+  });
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
