@@ -902,3 +902,23 @@ details.dl-collapse .dl-collapse-body{padding:.3rem .45rem .55rem}
   .pts-banner{padding:1.45rem 1.25rem}
   .pts-banner-actions .btn{flex:1 1 100%}
 }
+
+
+/* Class 10 Tests dropdown (CBSE + BSEB) */
+.nav-dropdown{position:relative}
+.nav-dropdown-btn{display:inline-flex;align-items:center;gap:.3rem;background:none;border:0;color:rgba(255,255,255,.88);font:inherit;font-size:.9rem;font-weight:600;padding:.45rem .65rem;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}
+.nav-dropdown-btn:hover,.nav-dropdown-btn:focus-visible,.nav-dropdown.open>.nav-dropdown-btn,.nav-dropdown-btn[aria-current="page"]{color:#fff;background:rgba(255,255,255,.1)}
+.nav-dropdown-btn .caret{font-size:.7rem;transition:transform .2s;display:inline-block}
+.nav-dropdown.open>.nav-dropdown-btn .caret{transform:rotate(180deg)}
+.nav-dropdown-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:235px;background:#0F2342;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:.4rem;box-shadow:0 16px 36px rgba(5,12,26,.42);list-style:none;margin:0;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility .18s;z-index:120}
+.nav-dropdown.open>.nav-dropdown-menu,.nav-dropdown:hover>.nav-dropdown-menu,.nav-dropdown:focus-within>.nav-dropdown-menu{opacity:1;visibility:visible;transform:translateY(0)}
+.nav-dropdown-menu li{margin:0}
+.nav-dropdown-menu a{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .75rem;border-radius:8px;color:#fff;text-decoration:none;font-size:.86rem;font-weight:700;line-height:1.25}
+.nav-dropdown-menu a span{font-size:.74rem;font-weight:500;color:#cbd8ea}
+.nav-dropdown-menu a:hover,.nav-dropdown-menu a:focus-visible,.nav-dropdown-menu a[aria-current="page"]{background:rgba(229,169,26,.16);color:#F7C948}
+@media (max-width:1080px){
+  .nav-dropdown{width:100%}
+  .nav-dropdown-btn{width:100%;justify-content:space-between;padding:.65rem .85rem}
+  .nav-dropdown-menu{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);margin:.25rem 0 .4rem;display:none}
+  .nav-dropdown.open>.nav-dropdown-menu{display:block}
+}

@@ -3,8 +3,9 @@
  * Google Apps Script Backend for 1-Student = 1-Passcode (TMA-XXXX) & 1-Attempt Lock
  *
  * Sheet 1 name: "Students"
- * Columns: Passcode | Student_Name | Phone | School | ALL_21 | T1 | T2 | ... | T21
- *   - Put "PAID" in ALL_21 for Full 21-Test Series students, OR put "PAID" in specific test columns (T1..T21).
+ * Columns: Passcode | Student_Name | Phone | School | ALL_21 | T1..T21 | BSEB_ALL | B01..B32
+ *   - CBSE: Put "PAID" in ALL_21 (or specific T1..T21).
+ *   - BSEB: Put "PAID" in BSEB_ALL (or specific B01..B32).
  *
  * Sheet 2 name: "Submissions"
  * Columns: Timestamp | Passcode | Student_Name | Phone | Test_ID | Test_Title | Score | Max_Score | Time_Taken_Sec | Answers_JSON | Copy_Link
@@ -27,6 +28,8 @@ const MAX_COPY_FILE_BYTES = 5 * 1024 * 1024; // matches the 5 MB per-file limit 
 const STUDENT_HEADERS = (function () {
   const h = ["Passcode", "Student_Name", "Phone", "School", "ALL_21"];
   for (let i = 1; i <= 21; i++) h.push("T" + i);
+  h.push("BSEB_ALL");
+  for (let i = 1; i <= 32; i++) h.push("B" + (i < 10 ? "0" + i : i));
   return h;
 })();
 
@@ -52,7 +55,7 @@ function getSpreadsheet() {
 
 /** Simple health check: open the /exec URL in a browser. */
 function doGet(e) {
-  const out = { ok: true, service: "TMA Class 10 CBSE 2027 Paid Test Series backend" };
+  const out = { ok: true, service: "TMA Class 10 CBSE & BSEB 2027 Paid Test Series backend" };
   try {
     const ss = getSpreadsheet();
     out.sheet = ss.getName();
@@ -299,7 +302,9 @@ function doPost(e) {
     if (!passcode || !testId) {
       return jsonOut({ ok: false, message: "Passcode and Test ID are required." });
     }
-    if (!/^T([1-9]|1[0-9]|2[01])$/.test(testId)) {
+    const isCbseTest = /^T([1-9]|1[0-9]|2[01])$/.test(testId);
+    const isBsebTest = /^B(0[1-9]|[12][0-9]|3[0-2])$/.test(testId);
+    if (!isCbseTest && !isBsebTest) {
       return jsonOut({ ok: false, message: "Unknown Test ID." });
     }
 
@@ -312,7 +317,8 @@ function doPost(e) {
       return jsonOut({ ok: false, message: "Invalid Passcode. Please check your TMA-XXXX code or contact Sir on WhatsApp 96533 18038." });
     }
 
-    const isPaidAll = isPaidValue(student["ALL_21"]);
+    const seriesAllKey = isBsebTest ? "BSEB_ALL" : "ALL_21";
+    const isPaidAll = isPaidValue(student[seriesAllKey]);
     const isPaidTest = isPaidValue(student[testId]);
     if (!isPaidAll && !isPaidTest) {
       return jsonOut({ ok: false, message: "This test (" + testId + ") is not unlocked for your passcode yet. Please pay ₹100 and share screenshot on WhatsApp 96533 18038." });

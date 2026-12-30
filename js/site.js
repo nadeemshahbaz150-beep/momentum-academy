@@ -22,6 +22,28 @@
     window.addEventListener("resize", function () { if (window.innerWidth > 1080) { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); } });
   }
 
+
+  // Class 10 Tests dropdown menu
+  document.querySelectorAll(".nav-dropdown").forEach(function (dd) {
+    var btn = dd.querySelector(".nav-dropdown-btn");
+    if (!btn) return;
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var open = dd.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll(".nav-dropdown.open").forEach(function (dd) {
+      if (!dd.contains(e.target)) {
+        dd.classList.remove("open");
+        var btn = dd.querySelector(".nav-dropdown-btn");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+    });
+  });
+
   // Footer year
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 

@@ -450,3 +450,35 @@
 @media (max-width:900px){
   .pts-benefit-grid,.pts-demo-grid,.pts-results-grid,.pts-rules{grid-template-columns:1fr}
 }
+
+
+/* BSEB subject tags, track switcher & script typography */
+.subj-hindi{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+.subj-english{background:#EDE9FE;color:#5B21B6;border-color:#DDD6FE}
+.subj-optional{background:#FCE7F3;color:#9D174D;border-color:#FBCFE8}
+.pts-subj-filters{display:flex;flex-wrap:wrap;gap:.45rem;margin:-.35rem 0 1.25rem}
+.pts-filter-pill{border:1px solid #d5dfec;background:#fff;color:#1e3557;font-size:.82rem;font-weight:700;padding:.38rem .8rem;border-radius:999px;cursor:pointer;transition:all .16s}
+.pts-filter-pill:hover{border-color:#0B1D3A;color:#0B1D3A}
+.pts-filter-pill.active{background:#0B1D3A;color:#fff;border-color:#0B1D3A}
+.pts-track-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;background:#f4f7fc;border:1px solid #d9e3f0;border-radius:12px;padding:.75rem 1rem;margin-bottom:1.1rem}
+.pts-track-bar strong{font-size:.88rem;color:#0B1D3A}
+.pts-track-btn{border:1px solid #cbd7e8;background:#fff;color:#13294B;font-weight:700;font-size:.85rem;padding:.45rem .95rem;border-radius:999px;cursor:pointer;transition:all .16s}
+.pts-track-btn.active{background:#0B1D3A;color:#F7C948;border-color:#0B1D3A}
+.pts-lang-devanagari{font-family:'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, sans-serif;line-height:1.7}
+.pts-lang-urdu{font-family:'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;direction:rtl;text-align:right;line-height:2.15;font-size:1.05rem}
+.pts-lang-urdu .pts-opt{flex-direction:row-reverse;text-align:right}
+.pts-banner-stack{display:grid;gap:1.15rem}
+.pts-banner-bseb{background:linear-gradient(135deg,#0B1D3A 0%,#18355E 65%,#1E3A5F 100%);border:1px solid rgba(229,169,26,.38)}
+.pts-model-ans{margin-top:.65rem;padding:.65rem .85rem;background:#f0f7ff;border-left:3px solid #1d4ed8;border-radius:8px;font-size:.86rem;color:#1e293b}
+.pts-model-ans summary{cursor:pointer;font-weight:700;color:#1e3a8a}
+.pts-model-ans p{margin:.4rem 0 0}
+.pts-passage-box{background:#f8fafc;border:1px solid #dbe4f0;border-left:4px solid #E5A91A;border-radius:10px;padding:1rem 1.15rem;margin-bottom:1.15rem;font-size:.95rem;line-height:1.75;color:#1e293b}
+
+
+/* Test runner card polish */
+.pts-q-card{background:#fff;border:1px solid #dbe4f0;border-radius:14px;padding:1.35rem 1.5rem;box-shadow:0 6px 20px rgba(11,29,58,.05)}
+.pts-q-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem;padding-bottom:.6rem;border-bottom:1px solid #edf2f8}
+.pts-q-num{font-weight:700;color:#0B1D3A;font-size:.9rem}
+.pts-q-sec{font-size:.78rem;font-weight:700;background:#eef4fc;color:#1e3a8a;padding:.22rem .65rem;border-radius:999px}
+.pts-q-text{font-size:1.08rem;font-weight:700;color:#0B1D3A;margin-bottom:1rem}
+.pts-runner-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-top:1rem}

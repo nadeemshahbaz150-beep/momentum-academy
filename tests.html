@@ -81,7 +81,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
     <nav aria-label="Main navigation">
       <ul class="nav-links" id="nav-links">
-        <li><a href="index.html">Home</a></li><li><a href="courses.html">Courses</a></li><li><a href="materials.html">Study Materials</a></li><li><a href="tests.html" aria-current="page">Test Series</a></li><li><a href="class10-test-series.html">Class 10 Tests</a></li><li><a href="results.html">Results</a></li><li><a href="notices.html">Notices</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a class="btn btn-gold btn-sm" href="login.html" data-auth-link>Student Login</a></li>
+        <li><a href="index.html">Home</a></li><li><a href="courses.html">Courses</a></li><li><a href="materials.html">Study Materials</a></li><li><a href="tests.html" aria-current="page">Test Series</a></li><li class="nav-dropdown"><button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">Class 10 Tests <span class="caret" aria-hidden="true">▾</span></button><ul class="nav-dropdown-menu"><li><a href="class10-test-series.html">CBSE Class 10 (21 Tests)<span>Maths, Science &amp; SST • ₹100</span></a></li><li><a href="bseb-class10-test-series.html">Bihar Board BSEB (32 Tests)<span>All 6 Subjects • ₹100</span></a></li></ul></li><li><a href="results.html">Results</a></li><li><a href="notices.html">Notices</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a class="btn btn-gold btn-sm" href="login.html" data-auth-link>Student Login</a></li>
       </ul>
     </nav>
   </div>
@@ -97,7 +97,7 @@
 <section class="section">
   <div class="container" id="tests-app">
     
-    <div class="pts-banner" style="margin-bottom:2rem">
+    <div class="pts-banner" style="margin-bottom:1.15rem">
       <div>
         <span class="pts-banner-kicker">CBSE Class 10 Board • 2 Jan – 10 Feb 2027</span>
         <h2>Class 10th CBSE Board Paid Test Series (21 Tests)</h2>
@@ -105,6 +105,17 @@
       </div>
       <div class="pts-banner-actions">
         <a class="btn btn-gold" href="class10-test-series.html">Register Full Series — ₹100</a>
+      </div>
+    </div>
+    <div class="pts-banner pts-banner-bseb" style="margin-bottom:2rem">
+      <div>
+        <span class="pts-banner-kicker">Bihar Board (BSEB) Matric 2027 • 2 Jan – 12 Feb 2027</span>
+        <h2>Class 10th Bihar Board (BSEB) Paid Test Series (32 Tests)</h2>
+        <p>Structured 3-Phase BSEB Board Test Series for Maths, Science, SST, Hindi, English &amp; Sanskrit/Urdu — <strong>₹100 Total • All 32 Tests</strong>. 50% Objective MCQs + 50% Subjective Handwritten Copy Checking.</p>
+      </div>
+      <div class="pts-banner-actions">
+        <a class="btn btn-gold" href="bseb-class10-test-series.html">Register BSEB Series — ₹100</a>
+        <a class="btn btn-outline" href="materials/class-10/Class10_BSEB_Matric_Test_Plan_Jan_Feb_2027.pdf" download>Schedule PDF</a>
       </div>
     </div>
     <div id="tests-list-view">
@@ -138,7 +149,8 @@
         <li><a href="courses.html">Courses</a></li>
         <li><a href="materials.html">Study Materials</a></li>
         <li><a href="tests.html">Test Series</a></li>
-        <li><a href="class10-test-series.html">Class 10 Paid Tests</a></li>
+        <li><a href="class10-test-series.html">CBSE Class 10 Tests</a></li>
+        <li><a href="bseb-class10-test-series.html">BSEB Class 10 Tests</a></li>
         <li><a href="results.html">Results &amp; Toppers</a></li>
         <li><a href="notices.html">Announcements</a></li>
       </ul>
