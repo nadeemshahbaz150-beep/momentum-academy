@@ -3,9 +3,10 @@
  * Google Apps Script Backend for 1-Student = 1-Passcode (TMA-XXXX) & 1-Attempt Lock
  *
  * Sheet 1 name: "Students"
- * Columns: Passcode | Student_Name | Phone | School | ALL_21 | T1..T21 | BSEB_ALL | B01..B32
+ * Columns: Passcode | Student_Name | Phone | School | ALL_21 | T1..T21 | BSEB_ALL | B01..B32 | BSEB12_ALL | B12-01..B12-20
  *   - CBSE: Put "PAID" in ALL_21 (or specific T1..T21).
- *   - BSEB: Put "PAID" in BSEB_ALL (or specific B01..B32).
+ *   - BSEB Class 10: Put "PAID" in BSEB_ALL (or specific B01..B32).
+ *   - BSEB Class 12: Put "PAID" in BSEB12_ALL (or specific B12-01..B12-20).
  *
  * Sheet 2 name: "Submissions"
  * Columns: Timestamp | Passcode | Student_Name | Phone | Test_ID | Test_Title | Score | Max_Score | Time_Taken_Sec | Answers_JSON | Copy_Link
@@ -30,6 +31,8 @@ const STUDENT_HEADERS = (function () {
   for (let i = 1; i <= 21; i++) h.push("T" + i);
   h.push("BSEB_ALL");
   for (let i = 1; i <= 32; i++) h.push("B" + (i < 10 ? "0" + i : i));
+  h.push("BSEB12_ALL");
+  for (let i = 1; i <= 20; i++) h.push("B12-" + (i < 10 ? "0" + i : i));
   return h;
 })();
 
@@ -55,7 +58,7 @@ function getSpreadsheet() {
 
 /** Simple health check: open the /exec URL in a browser. */
 function doGet(e) {
-  const out = { ok: true, service: "TMA Class 10 CBSE & BSEB 2027 Paid Test Series backend" };
+  const out = { ok: true, service: "TMA Class 10 CBSE/BSEB & Class 12 BSEB 2027 Paid Test Series backend" };
   try {
     const ss = getSpreadsheet();
     out.sheet = ss.getName();
@@ -304,7 +307,8 @@ function doPost(e) {
     }
     const isCbseTest = /^T([1-9]|1[0-9]|2[01])$/.test(testId);
     const isBsebTest = /^B(0[1-9]|[12][0-9]|3[0-2])$/.test(testId);
-    if (!isCbseTest && !isBsebTest) {
+    const isBseb12Test = /^B12-(0[1-9]|1[0-9]|20)$/.test(testId);
+    if (!isCbseTest && !isBsebTest && !isBseb12Test) {
       return jsonOut({ ok: false, message: "Unknown Test ID." });
     }
 
@@ -317,11 +321,14 @@ function doPost(e) {
       return jsonOut({ ok: false, message: "Invalid Passcode. Please check your TMA-XXXX code or contact Sir on WhatsApp 96533 18038." });
     }
 
-    const seriesAllKey = isBsebTest ? "BSEB_ALL" : "ALL_21";
+    const seriesAllKey = isBseb12Test ? "BSEB12_ALL" : (isBsebTest ? "BSEB_ALL" : "ALL_21");
     const isPaidAll = isPaidValue(student[seriesAllKey]);
     const isPaidTest = isPaidValue(student[testId]);
     if (!isPaidAll && !isPaidTest) {
-      return jsonOut({ ok: false, message: "This test (" + testId + ") is not unlocked for your passcode yet. Please pay ₹100 and share screenshot on WhatsApp 96533 18038." });
+      const feeMsg = isBseb12Test
+        ? "This test (" + testId + ") is not unlocked for your passcode yet. Please contact Sir on WhatsApp 96533 18038 to activate your Class 12 BSEB series."
+        : "This test (" + testId + ") is not unlocked for your passcode yet. Please pay ₹100 and share screenshot on WhatsApp 96533 18038.";
+      return jsonOut({ ok: false, message: feeMsg });
     }
 
     if (action === "upload_copy") {
