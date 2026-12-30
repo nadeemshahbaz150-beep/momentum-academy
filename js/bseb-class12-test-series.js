@@ -11,7 +11,7 @@
   const STORAGE_KEY = "tma_bseb_class12_attempts_v1";
 
   // Single constant for fee — one-line change once Sir confirms the fee
-  const SERIES_FEE_LABEL = "Fee: jald announce hoga — WhatsApp 96533 18038 par sampark karein";
+  const SERIES_FEE_LABEL = "Fee: ₹99 — all 20 tests (pay via UPI, then WhatsApp 96533 18038)";
 
   // Demo passcodes kept in one place (easy to restrict later)
   const DEMO_PASSCODES = ["TMA-DEMO", "TMA-2027"];
