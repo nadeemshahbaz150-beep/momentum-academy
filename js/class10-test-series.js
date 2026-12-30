@@ -5,9 +5,11 @@
   // =========================================================================
   // 1. BACKEND & TEST STATUS CONFIGURATION (Edit here to flip tests LIVE)
   // =========================================================================
-  // Paste your deployed Google Apps Script Web App URL below when ready.
-  // While empty, demo passcodes (TMA-DEMO, TMA-2027) work locally so Sir can test immediately.
-  const APPS_SCRIPT_URL = "";
+  // ONE-LINE BACKEND SWITCH: paste the deployed Google Apps Script Web App URL
+  // (ends with /exec) between the quotes below to connect the Google Sheet backend
+  // "TMA Class 10 CBSE 2027 Test Series". Leave empty ("") to keep the page in demo-only mode.
+  // Demo passcodes (TMA-DEMO, TMA-2027) always work locally/offline, with or without the backend.
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw6G27y-TuquLyoCTm-COLWC2J-NvO2PffCbF-m-LUMznIHUllhr3ACKvAXb1AlTojj/exec";
 
   const WHATSAPP_NUMBER = "919653318038";
   const DEMO_PASSCODES = ["TMA-DEMO", "TMA-2027"];
