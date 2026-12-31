@@ -41,6 +41,60 @@ const SUBMISSION_HEADERS = [
   "Test_ID", "Test_Title", "Score", "Max_Score", "Time_Taken_Sec", "Answers_JSON", "Copy_Link"
 ];
 
+// ---------------------------------------------------------------------------
+// DATE GATE: every test opens only from 00:00 IST on its scheduled date.
+// Dates are copied exactly from the website schedules:
+//   CBSE Class 10  js/class10-test-series.js      (T1..T21)
+//   BSEB Class 10  js/bseb-class10-test-series.js (B01..B32)
+//   BSEB Class 12  js/bseb-class12-test-series.js (B12-01..B12-20)
+// The demo passcodes TMA-DEMO and TMA-2027 are exempt (demo preview before the date).
+// ---------------------------------------------------------------------------
+const TEST_SCHEDULE = {
+  "T1": "2 Jan 2027", "T2": "4 Jan 2027", "T3": "6 Jan 2027", "T4": "8 Jan 2027",
+  "T5": "10 Jan 2027", "T6": "12 Jan 2027", "T7": "15 Jan 2027", "T8": "17 Jan 2027",
+  "T9": "19 Jan 2027", "T10": "21 Jan 2027", "T11": "23 Jan 2027", "T12": "25 Jan 2027",
+  "T13": "27 Jan 2027", "T14": "29 Jan 2027", "T15": "30 Jan 2027", "T16": "1 Feb 2027",
+  "T17": "3 Feb 2027", "T18": "4 Feb 2027", "T19": "6 Feb 2027", "T20": "8 Feb 2027",
+  "T21": "10 Feb 2027",
+
+  "B01": "2 Jan 2027", "B02": "4 Jan 2027", "B03": "5 Jan 2027", "B04": "6 Jan 2027",
+  "B05": "7 Jan 2027", "B06": "8 Jan 2027", "B07": "9 Jan 2027", "B08": "11 Jan 2027",
+  "B09": "12 Jan 2027", "B10": "13 Jan 2027", "B11": "14 Jan 2027", "B12": "15 Jan 2027",
+  "B13": "16 Jan 2027", "B14": "18 Jan 2027", "B15": "19 Jan 2027", "B16": "23 Jan 2027",
+  "B17": "25 Jan 2027", "B18": "27 Jan 2027", "B19": "28 Jan 2027", "B20": "29 Jan 2027",
+  "B21": "30 Jan 2027", "B22": "1 Feb 2027", "B23": "2 Feb 2027", "B24": "3 Feb 2027",
+  "B25": "4 Feb 2027", "B26": "5 Feb 2027", "B27": "6 Feb 2027", "B28": "8 Feb 2027",
+  "B29": "9 Feb 2027", "B30": "10 Feb 2027", "B31": "11 Feb 2027", "B32": "12 Feb 2027",
+
+  "B12-01": "2 Jan 2027", "B12-02": "2 Jan 2027", "B12-03": "4 Jan 2027", "B12-04": "5 Jan 2027",
+  "B12-05": "6 Jan 2027", "B12-06": "6 Jan 2027", "B12-07": "7 Jan 2027", "B12-08": "8 Jan 2027",
+  "B12-09": "9 Jan 2027", "B12-10": "9 Jan 2027", "B12-11": "22 Jan 2027", "B12-12": "22 Jan 2027",
+  "B12-13": "23 Jan 2027", "B12-14": "23 Jan 2027", "B12-15": "25 Jan 2027", "B12-16": "25 Jan 2027",
+  "B12-17": "27 Jan 2027", "B12-18": "28 Jan 2027", "B12-19": "29 Jan 2027", "B12-20": "30 Jan 2027"
+};
+
+const DG_MONTHS = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+
+/** Milliseconds (UTC epoch) of 00:00 IST on the given "d Mon yyyy" date. */
+function testUnlockMs(dateLabel) {
+  const m = /^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/.exec(String(dateLabel || "").trim());
+  if (!m || DG_MONTHS[m[2]] === undefined) return null;
+  return Date.UTC(Number(m[3]), DG_MONTHS[m[2]], Number(m[1])) - 5.5 * 3600 * 1000;
+}
+
+/**
+ * Returns the scheduled date label if the test is still locked at `nowMs`
+ * (before 00:00 IST on its date), otherwise null. Uses the script clock.
+ */
+function dateGateLockedUntil(testId, nowMs) {
+  const label = TEST_SCHEDULE[testId];
+  if (!label) return null;
+  const unlock = testUnlockMs(label);
+  if (unlock === null) return null;
+  const now = (typeof nowMs === "number") ? nowMs : new Date().getTime();
+  return now < unlock ? label : null;
+}
+
 function jsonOut(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
@@ -329,6 +383,14 @@ function doPost(e) {
         ? "This test (" + testId + ") is not unlocked for your passcode yet. Please contact Sir on WhatsApp 96533 18038 to activate your Class 12 BSEB series."
         : "This test (" + testId + ") is not unlocked for your passcode yet. Please pay ₹100 and share screenshot on WhatsApp 96533 18038.";
       return jsonOut({ ok: false, message: feeMsg });
+    }
+
+    // Date gate for real passcodes (verify / submit / upload_copy). TMA-DEMO and TMA-2027 stay usable for demos.
+    if (passcode !== "TMA-DEMO" && passcode !== "TMA-2027" && (action === "verify" || action === "submit" || action === "upload_copy")) {
+      const lockedUntil = dateGateLockedUntil(testId);
+      if (lockedUntil) {
+        return jsonOut({ ok: false, message: "Ye test " + lockedUntil + " ko khulega. Abhi attempt nahi kar sakte." });
+      }
     }
 
     if (action === "upload_copy") {
