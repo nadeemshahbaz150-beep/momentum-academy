@@ -120,7 +120,7 @@ dialog::backdrop{background:rgba(7,19,39,.65)}
 <footer class="footer">
   <p><strong>The Momentum Academy</strong>Er. Shahbaz Nadeem • Maner, Bihar</p>
   <div class="links">
-    <a href="https://wa.me/919653318038" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    
     <a href="https://t.me/+6mEbJQVB19U2NjY1" target="_blank" rel="noopener noreferrer">Telegram</a>
     <a href="https://www.instagram.com/momentum.academy.bihar/" target="_blank" rel="noopener noreferrer">Instagram @momentum.academy.bihar</a>
     <a href="https://www.instagram.com/nadeemshahbaz15/" target="_blank" rel="noopener noreferrer">Instagram @nadeemshahbaz15</a>
@@ -242,7 +242,7 @@ const instructions='<section class="card"><h2>Test ke niyam</h2><ul>'+
 '<li>Start Test dabane se aapka 60 minute ka timer shuru hoga. Raat 9:00 PM IST par test band ho jayega, isliye samay par shuru karein.</li>'+
 '<li>Page refresh hone par timer dobara shuru nahi hoga. Aapke MCQ answers isi device par save rahenge.</li>'+
 '<li>Har device par test sirf ek baar diya ja sakta hai. Samay poora hone par test apne aap submit ho jayega.</li>'+
-'<li>Submit karte hi aapka result apne aap save ho jayega. Uske baad sirf copy ki saaf photos Shahbaz Sir ko WhatsApp par bhejein.</li>'+
+'<li>Submit karte hi aapka result apne aap save ho jayega. Uske baad isi page par Part B copy ki photos upload karni hain.</li>'+
 '<li>Test apne aap dein. Kripya dusron ki madad na lein.</li></ul></section>';
 
 function renderHome(mode){
@@ -257,7 +257,7 @@ function renderHome(mode){
    '<section class="card"><h2>Student details</h2><form id="startForm" novalidate>'+
    '<label class="field" for="student">Apna naam chunein *</label><select id="student" required><option value="">-- Apna naam chunein --</option>'+
    STUDENTS.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join("")+'</select>'+
-   '<label class="field" for="phone">WhatsApp / Phone number *</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 digit mobile number" maxlength="20" required>'+
+   '<label class="field" for="phone">Mobile number *</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 digit mobile number" maxlength="20" required>'+
    '<p class="error" id="formError" role="alert"></p>'+
    '<button class="btn '+(before?"":"gold")+'" id="startBtn" type="submit" '+(before?"disabled":"")+'>'+(before?"Test 7:00 PM IST par khulega":"Start Test")+'</button>'+
    '<p class="muted center" style="margin:10px 0 0">Start karne se pehle notebook aur pen taiyaar rakhein.</p></form></section>'+
@@ -275,7 +275,7 @@ function startTest(e){
   const name=$("student").value;
   const phone=normalizePhone($("phone").value);
   if(!STUDENTS.includes(name)){$("formError").textContent="Kripya list se apna naam chunein.";$("student").focus();return;}
-  if(!phone){$("formError").textContent="Kripya sahi 10 digit WhatsApp / mobile number likhein.";$("phone").focus();return;}
+  if(!phone){$("formError").textContent="Kripya sahi 10 digit mobile number likhein.";$("phone").focus();return;}
   const next={name,phone,start:t,order:shuffle(MCQ.map((_,i)=>i)),answers:{},submitted:false};
   state=next;
   try{save();}
@@ -307,7 +307,7 @@ function renderTest(){
       '</fieldset><button type="button" class="clear" data-clear="'+i+'">Answer hataein</button></section>';
   }
   h+='<div class="part" id="partB"><h2>Part B – Subjective (20 marks)</h2><p>5 questions</p></div>'+
-     '<div class="note"><b>Part B ke answers apni notebook mein likhein.</b> Notebook ke pehle page par apna <b>Name</b> aur test ka naam likhein. Har answer ke saath question number likhein. Submit karne ke baad copy ki saaf photos Shahbaz Sir ko WhatsApp par bhejein.</div>';
+     '<div class="note"><b>Part B ke answers apni notebook mein likhein.</b> Notebook ke pehle page par apna <b>Name</b> aur test ka naam likhein. Har answer ke saath question number likhein. Submit karne ke baad isi page par copy ki saaf photos upload karni hain.</div>';
   SUBJECTIVE.forEach((q,i)=>{
     h+='<section class="card q subj"><div class="qhead"><span class="qnum">Q'+(31+i)+'</span><span class="marks">'+q.marks+' marks</span></div><div style="white-space:pre-line">'+esc(q.q)+'</div></section>';
   });
@@ -400,22 +400,66 @@ function postResult(){
       body:JSON.stringify({action:"practice_submit",test:TEST_NAME,student:state.name,phone:state.phone,score:state.score,timeTaken:durationText(state.taken),answers:state.answerString}),keepalive:true}).catch(function(){});
   }catch(e){}
 }
+function uploadDoneHtml(){
+  return '<div class="note" style="background:#dcfce7;border-color:#86efac;border-left-color:#15803D;text-align:center;font-size:1.1rem"><b>Copy upload ho gayi \u2713</b><br><span class="muted">'+(state.copyCount||"")+' photo(s) Sir ke paas pahunch gayi hain. Ab kuch aur bhejne ki zaroorat nahi hai.</span></div>';
+}
+function compressImage(file){
+  return new Promise(function(resolve,reject){
+    const fr=new FileReader();
+    fr.onerror=function(){reject(new Error("read"));};
+    fr.onload=function(){
+      const img=new Image();
+      img.onerror=function(){reject(new Error("img"));};
+      img.onload=function(){
+        const max=1600;let w=img.naturalWidth,h=img.naturalHeight;
+        if(w>max||h>max){const r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r);}
+        const c=document.createElement("canvas");c.width=w;c.height=h;
+        const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+        resolve(c.toDataURL("image/jpeg",0.7));
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function uploadCopies(){
+  const inp=$("copyFiles"),btn=$("uploadBtn"),st=$("uploadStatus");
+  const files=Array.from(inp.files||[]).filter(function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name);});
+  if(!files.length){st.textContent="Kripya pehle copy ki photos chuniye.";return;}
+  if(files.length>20){st.textContent="Ek baar mein maximum 20 photos chuniye.";return;}
+  btn.disabled=true;inp.disabled=true;st.textContent="Photos taiyaar ho rahi hain...";
+  try{
+    const out=[];
+    for(let i=0;i<files.length;i++){
+      st.textContent="Photo "+(i+1)+" / "+files.length+" taiyaar ho rahi hai...";
+      const data=await compressImage(files[i]);
+      out.push({name:"page_"+(i+1)+".jpg",mimeType:"image/jpeg",data:data});
+    }
+    st.textContent="Upload ho raha hai, kripya page band na karein...";
+    const res=await fetch("https://script.google.com/macros/s/AKfycbw6G27y-TuquLyoCTm-COLWC2J-NvO2PffCbF-m-LUMznIHUllhr3ACKvAXb1AlTojj/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"practice_upload",test:TEST_NAME,student:state.name,phone:state.phone,files:out})});
+    const j=await res.json();
+    if(!j||!j.ok) throw new Error((j&&j.message)||"fail");
+    state.copyUploaded=true;state.copyCount=j.count||out.length;
+    try{save();}catch(e){}
+    $("uploadBox").innerHTML=uploadDoneHtml();
+  }catch(e){
+    btn.disabled=false;inp.disabled=false;
+    st.textContent="Upload nahi ho paya"+(e&&e.message&&e.message!=="fail"&&e.message!=="read"&&e.message!=="img"?" ("+e.message+")":"")+". Internet check karke dobara 'Copy upload karein' dabaiye.";
+  }
+}
 function renderResult(){
   const closed=now()>=CLOSE;
   view=closed?"result-closed":"result";
   resultText=makeResult();
   postResult();
-  const wa="https://wa.me/919653318038?text="+encodeURIComponent(resultText);
   app.innerHTML=(closed?closedCard():"")+
    '<section class="card center"><p class="muted">'+esc(state.name)+'</p><h2>'+(state.auto?"Samay poora hua – test submit ho gaya":"Test submit ho gaya")+'</h2>'+
    '<div class="score">'+state.score+'<small> / 30</small></div><p>Part A – MCQ score</p>'+
    '<p class="muted">Time taken: '+durationText(state.taken)+'<br>Part B (20 marks) Shahbaz Sir copy check karke grade karenge.</p>'+
-   '<div class="note" style="text-align:left;margin-top:16px"><b>Aapka result apne aap Sir ke paas save ho gaya hai.</b> Ab sirf Part B ki copy ki saaf photos WhatsApp par bhejni hain. Neeche green button dabakar chat kholiye aur copy ki photos attach karke Send kijiye.</div>'+
-   '<a class="btn green" id="waBtn" target="_blank" rel="noopener noreferrer" href="'+esc(wa)+'">Part B copy ki photos WhatsApp par bhejein</a>'+
-   '<button type="button" class="btn secondary" id="copyBtn">Copy result text</button><p id="copyStatus" class="muted" role="status" style="margin:10px 0 0"></p>'+
-   '<details id="resultDetails" style="text-align:left;margin-top:14px"><summary>Result text dekhein</summary><textarea id="resultArea" readonly aria-label="Result text">'+esc(resultText)+'</textarea></details></section>'+
+   '<div class="note" style="text-align:left;margin-top:16px"><b>Aapka Part A result apne aap Sir ke paas save ho gaya hai.</b> Ab neeche se Part B ki copy ki saaf photos upload kijiye (ek se zyada photos chun sakte hain).</div>'+'<div id="uploadBox">'+(state.copyUploaded?uploadDoneHtml():'<label class="field" for="copyFiles">Part B copy ki photos *</label><input id="copyFiles" type="file" accept="image/*" multiple style="width:100%;padding:10px;border:1.5px dashed #94a3b8;border-radius:12px;background:#fff">'+'<button type="button" class="btn green" id="uploadBtn">Copy upload karein</button><p id="uploadStatus" class="muted" role="status" style="margin:10px 0 0"></p>')+'</div></section>'+
    '<p class="center muted">Is device par aapka test submit ho chuka hai. Ek device par sirf ek attempt diya ja sakta hai.</p>';
-  $("copyBtn").addEventListener("click",copyResult);
+  if($("uploadBtn"))$("uploadBtn").addEventListener("click",uploadCopies);
 }
 async function copyResult(){
   let ok=false;
@@ -433,7 +477,7 @@ async function copyResult(){
     $("resultDetails").open=true;
     $("resultArea").focus();$("resultArea").select();
   }
-  $("copyStatus").textContent=ok?"Result copy ho gaya. Ab aap ise WhatsApp par paste kar sakte hain.":"Kripya neeche diye gaye result text ko select karke copy karein.";
+  $("copyStatus").textContent=ok?"Result copy ho gaya.":"Kripya neeche diye gaye result text ko select karke copy karein.";
 }
 
 function sync(force=false){

@@ -126,6 +126,9 @@ function doGet(e) {
 }
 
 const PRACTICE_SHEET = "Practice_Results";
+const PRACTICE_COPIES_SHEET = "Practice_Copies";
+const PRACTICE_COPIES_ROOT = "Practice Copies";
+const PRACTICE_COPIES_HEADERS = ["Timestamp IST", "Test", "Student", "Phone", "Photos", "Folder link", "File links"];
 const PRACTICE_HEADERS = ["Timestamp IST", "Test", "Student", "Phone", "Part A score /30", "Time taken", "Answers"];
 
 function getSheetOrInit(ss, name, headers) {
@@ -358,6 +361,41 @@ function doPost(e) {
     const action = String(payload.action || "").trim().toLowerCase();
     const passcode = String(payload.passcode || "").trim().toUpperCase();
     const testId = String(payload.testId || "").trim().toUpperCase();
+
+    // Free practice tests: Part B copy photos -> Drive "Practice Copies/<Test>/<Student>" + Practice_Copies tab.
+    if (action === "practice_upload") {
+      const files = Array.isArray(payload.files) ? payload.files : [];
+      if (!files.length) return jsonOut({ ok: false, message: "Kripya kam se kam ek photo chuniye." });
+      if (files.length > 20) return jsonOut({ ok: false, message: "Ek baar mein maximum 20 photos." });
+      const allowedP = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+      const blobsP = [];
+      files.forEach(function (file) {
+        const mime = normalizeMime(file || {});
+        if (allowedP.indexOf(mime) === -1) return;
+        try { const b = decodeBase64File(file, mime); if (b) blobsP.push(b); } catch (err) {}
+      });
+      if (!blobsP.length) return jsonOut({ ok: false, message: "Photo upload nahi hui. Kripya JPG/PNG photo dobara chuniye." });
+      const pTest = String(payload.test || "Practice Test").slice(0, 200);
+      const pStudent = String(payload.student || "Student").slice(0, 120);
+      const pPhone = String(payload.phone || "").slice(0, 30);
+      const proot = getOrCreateFolder(DriveApp.getRootFolder(), PRACTICE_COPIES_ROOT);
+      const ptest = getOrCreateFolder(proot, safeName(pTest));
+      const pstud = getOrCreateFolder(ptest, safeName(pStudent) + (pPhone ? "_" + safeName(pPhone) : ""));
+      const pstamp = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd_HHmmss");
+      const plinks = [];
+      blobsP.forEach(function (blob, i) {
+        blob.setName(pstamp + "_" + (i + 1) + "_" + blob.getName());
+        plinks.push(pstud.createFile(blob).getUrl());
+      });
+      const csheet = getSheetOrInit(getSpreadsheet(), PRACTICE_COPIES_SHEET, PRACTICE_COPIES_HEADERS);
+      csheet.appendRow([
+        Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss"),
+        literalText(pTest), literalText(pStudent), literalText(pPhone),
+        plinks.length, pstud.getUrl(), plinks.join(" | ")
+      ]);
+      SpreadsheetApp.flush();
+      return jsonOut({ ok: true, message: "Copy upload ho gayi.", count: plinks.length, folder: pstud.getUrl() });
+    }
 
     // Free practice tests (Class 11 Bio etc.): save result, no passcode or date lock.
     if (action === "practice_submit") {
