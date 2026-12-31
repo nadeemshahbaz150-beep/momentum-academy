@@ -242,7 +242,7 @@ const instructions='<section class="card"><h2>Test ke niyam</h2><ul>'+
 '<li>Start Test dabane se aapka 60 minute ka timer shuru hoga. Raat 9:00 PM IST par test band ho jayega, isliye samay par shuru karein.</li>'+
 '<li>Page refresh hone par timer dobara shuru nahi hoga. Aapke MCQ answers isi device par save rahenge.</li>'+
 '<li>Har device par test sirf ek baar diya ja sakta hai. Samay poora hone par test apne aap submit ho jayega.</li>'+
-'<li>Submit karne ke baad result Shahbaz Sir ko WhatsApp par bhejein aur usi chat mein copy ki saaf photos bhejein.</li>'+
+'<li>Submit karte hi aapka result apne aap save ho jayega. Uske baad sirf copy ki saaf photos Shahbaz Sir ko WhatsApp par bhejein.</li>'+
 '<li>Test apne aap dein. Kripya dusron ki madad na lein.</li></ul></section>';
 
 function renderHome(mode){
@@ -391,17 +391,27 @@ function renderClosed(kind){
   app.innerHTML=kind==="closed"?closedCard():
    '<section class="card center"><h2>Test start karne ka samay poora ho gaya</h2><p class="muted">Naya test sirf raat 7:00 PM se 8:00 PM IST ke beech start kiya ja sakta tha. Kripya Shahbaz Sir se sampark karein.</p></section>';
 }
+function postResult(){
+  if(state.posted) return;
+  state.posted=true;
+  try{save();}catch(e){}
+  try{
+    fetch("https://script.google.com/macros/s/AKfycbw6G27y-TuquLyoCTm-COLWC2J-NvO2PffCbF-m-LUMznIHUllhr3ACKvAXb1AlTojj/exec",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"practice_submit",test:TEST_NAME,student:state.name,phone:state.phone,score:state.score,timeTaken:durationText(state.taken),answers:state.answerString}),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
 function renderResult(){
   const closed=now()>=CLOSE;
   view=closed?"result-closed":"result";
   resultText=makeResult();
+  postResult();
   const wa="https://wa.me/919653318038?text="+encodeURIComponent(resultText);
   app.innerHTML=(closed?closedCard():"")+
    '<section class="card center"><p class="muted">'+esc(state.name)+'</p><h2>'+(state.auto?"Samay poora hua – test submit ho gaya":"Test submit ho gaya")+'</h2>'+
    '<div class="score">'+state.score+'<small> / 30</small></div><p>Part A – MCQ score</p>'+
    '<p class="muted">Time taken: '+durationText(state.taken)+'<br>Part B (20 marks) Shahbaz Sir copy check karke grade karenge.</p>'+
-   '<div class="note" style="text-align:left;margin-top:16px"><b>Kripya apna result Sir ko zaroor bhejein.</b> Yeh result apne aap Sir ke paas save nahi hota. Neeche green button dabakar WhatsApp mein Send karein, phir usi chat mein Part B ki copy ki photos attach karein.</div>'+
-   '<a class="btn green" id="waBtn" target="_blank" rel="noopener noreferrer" href="'+esc(wa)+'">Result aur Copy WhatsApp par bhejein</a>'+
+   '<div class="note" style="text-align:left;margin-top:16px"><b>Aapka result apne aap Sir ke paas save ho gaya hai.</b> Ab sirf Part B ki copy ki saaf photos WhatsApp par bhejni hain. Neeche green button dabakar chat kholiye aur copy ki photos attach karke Send kijiye.</div>'+
+   '<a class="btn green" id="waBtn" target="_blank" rel="noopener noreferrer" href="'+esc(wa)+'">Part B copy ki photos WhatsApp par bhejein</a>'+
    '<button type="button" class="btn secondary" id="copyBtn">Copy result text</button><p id="copyStatus" class="muted" role="status" style="margin:10px 0 0"></p>'+
    '<details id="resultDetails" style="text-align:left;margin-top:14px"><summary>Result text dekhein</summary><textarea id="resultArea" readonly aria-label="Result text">'+esc(resultText)+'</textarea></details></section>'+
    '<p class="center muted">Is device par aapka test submit ho chuka hai. Ek device par sirf ek attempt diya ja sakta hai.</p>';

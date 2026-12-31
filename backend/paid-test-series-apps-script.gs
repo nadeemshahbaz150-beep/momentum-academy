@@ -125,6 +125,9 @@ function doGet(e) {
   return jsonOut(out);
 }
 
+const PRACTICE_SHEET = "Practice_Results";
+const PRACTICE_HEADERS = ["Timestamp IST", "Test", "Student", "Phone", "Part A score /30", "Time taken", "Answers"];
+
 function getSheetOrInit(ss, name, headers) {
   let sheet = ss.getSheetByName(name);
   if (!sheet) {
@@ -355,6 +358,23 @@ function doPost(e) {
     const action = String(payload.action || "").trim().toLowerCase();
     const passcode = String(payload.passcode || "").trim().toUpperCase();
     const testId = String(payload.testId || "").trim().toUpperCase();
+
+    // Free practice tests (Class 11 Bio etc.): save result, no passcode or date lock.
+    if (action === "practice_submit") {
+      const pss = getSpreadsheet();
+      const psheet = getSheetOrInit(pss, PRACTICE_SHEET, PRACTICE_HEADERS);
+      psheet.appendRow([
+        Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss"),
+        literalText(String(payload.test || "").slice(0, 200)),
+        literalText(String(payload.student || "").slice(0, 120)),
+        literalText(String(payload.phone || "").slice(0, 30)),
+        literalText(String(payload.score == null ? "" : payload.score).slice(0, 20)),
+        literalText(String(payload.timeTaken || "").slice(0, 40)),
+        literalText(String(payload.answers || "").slice(0, 5000))
+      ]);
+      SpreadsheetApp.flush();
+      return jsonOut({ ok: true, message: "Result saved." });
+    }
 
     if (!passcode || !testId) {
       return jsonOut({ ok: false, message: "Passcode and Test ID are required." });
