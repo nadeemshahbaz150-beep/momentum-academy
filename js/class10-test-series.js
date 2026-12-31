@@ -65,6 +65,20 @@
     { id: "T21", num: 21, phase: "phase3", date: "10 Feb 2027", day: "Wed", subject: "SST",     title: "SST Pre-Board 2",     syllabus: "Full Syllabus (CBSE Pattern + 15 min Reading Time)", marks: 80, durationMin: 195, durationLabel: "3h + 15m", status: "LOCKED" },
   ];
 
+  // Date lock (Sir, 31 Dec 2026): each test opens only from 00:00 IST on its own date.
+  (function () {
+    var M = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+    var ist = new Date(Date.now() + 5.5 * 3600 * 1000);
+    var today = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate());
+    TEST_CONFIG.forEach(function (t) {
+      var p = String(t.date || "").trim().split(/\s+/);
+      var d = Date.UTC(parseInt(p[2], 10), M[p[1]], parseInt(p[0], 10));
+      if (isNaN(d)) return;
+      t.status = d > today ? "LOCKED" : "LIVE";
+    });
+  })();
+
+
   // Papers are loaded from js/cbse10-papers.js (window.CBSE10_PAPERS) so they can
   // easily be served from the backend later. Never silently fall back to another test.
   function getPaper(testId) {
