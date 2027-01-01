@@ -9,7 +9,7 @@
  *   - BSEB Class 12: Put "PAID" in BSEB12_ALL (or specific B12-01..B12-20).
  *
  * Sheet 2 name: "Submissions"
- * Columns: Timestamp | Passcode | Student_Name | Phone | Test_ID | Test_Title | Score | Max_Score | Time_Taken_Sec | Answers_JSON | Copy_Link
+ * Columns: Timestamp | Passcode | Student_Name | Phone | Test_ID | Test_Title | Score | Max_Score | Time_Taken_Sec | Answers_JSON | Copy_Link | Tab_Switches
  *
  * Deploy: Deploy -> New deployment -> Web app -> Execute as: Me, Who has access: Anyone.
  * Works both as a script bound to the Sheet (Extensions -> Apps Script) and as a standalone script,
@@ -38,7 +38,7 @@ const STUDENT_HEADERS = (function () {
 
 const SUBMISSION_HEADERS = [
   "Timestamp", "Passcode", "Student_Name", "Phone",
-  "Test_ID", "Test_Title", "Score", "Max_Score", "Time_Taken_Sec", "Answers_JSON", "Copy_Link"
+  "Test_ID", "Test_Title", "Score", "Max_Score", "Time_Taken_Sec", "Answers_JSON", "Copy_Link", "Tab_Switches"
 ];
 
 // ---------------------------------------------------------------------------
@@ -213,6 +213,26 @@ function ensureCopyLinkColumn(sheet) {
     sheet.getRange(1, idx + 1).setValue("Copy_Link");
   }
   return idx + 1;
+}
+
+/** Column (1-based) of "Tab_Switches" in Submissions; adds the header at the END (after Copy_Link) if missing. */
+function ensureTabSwitchesColumn(sheet) {
+  ensureCopyLinkColumn(sheet); // make sure Copy_Link (column 11) exists first, so Tab_Switches lands after it
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => cellText(h));
+  let idx = headers.findIndex(h => h.toUpperCase() === "TAB_SWITCHES");
+  if (idx === -1) {
+    idx = headers.length;
+    sheet.getRange(1, idx + 1).setValue("Tab_Switches");
+  }
+  return idx + 1;
+}
+
+/** tabSwitches from the submit payload: a whole number >= 0, default 0 (older pages don't send it). */
+function tabSwitchesValue(v) {
+  const n = Number(v);
+  if (v === undefined || v === null || v === "" || !isFinite(n) || n < 0) return 0;
+  return Math.floor(n);
 }
 
 function findSubmissionRowIndex(sheet, passcode, testId) {
@@ -491,6 +511,11 @@ function doPost(e) {
       submissionsSheet.getRange(existingRow, 1, 1, row.length).setValues([row]);
     } else {
       submissionsSheet.appendRow(row);
+    }
+    // Tab_Switches: written by header name into its own column (after Copy_Link), so columns 1-11 are untouched.
+    const tabRow = existingRow > 0 ? existingRow : findSubmissionRowIndex(submissionsSheet, passcode, testId);
+    if (tabRow > 0) {
+      submissionsSheet.getRange(tabRow, ensureTabSwitchesColumn(submissionsSheet)).setValue(tabSwitchesValue(payload.tabSwitches));
     }
     SpreadsheetApp.flush();
     return jsonOut({ ok: true, message: "Submission saved successfully." });
