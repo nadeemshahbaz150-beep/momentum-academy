@@ -548,6 +548,9 @@
     if (barTitle) barTitle.textContent = "Test " + String(test.num).padStart(2, "0") + ": " + test.title + " (" + test.marks + " Marks)";
     if (barStudent) barStudent.textContent = student.name + " • " + student.passcode;
 
+    runnerState.qOrder = window.TMAAntiShare ? window.TMAAntiShare.order(student.passcode, test.id, questions.length) : null;
+    if (window.TMAAntiShare) window.TMAAntiShare.start(student);
+
     renderRunnerQuestion();
     updateTimerDisplay();
 
@@ -833,21 +836,25 @@
 
     const questions = runnerState.questions;
     const answers = runnerState.answers;
-    const currentIdx = runnerState.currentIdx;
-    const q = questions[currentIdx];
+    const currentIdx = runnerState.currentIdx; // display position (per-student shuffled order)
+    // qOrder[displayPos] = original question index; answers[] stays in ORIGINAL order for scoring/Answers_JSON.
+    const qOrder = runnerState.qOrder && runnerState.qOrder.length === questions.length
+      ? runnerState.qOrder : questions.map(function (_, i) { return i; });
+    const origIdx = qOrder[currentIdx];
+    const q = questions[origIdx];
     const answeredCount = answers.filter(function (a) { return a !== null; }).length;
     const keys = ["A", "B", "C", "D"];
 
     let navHtml = '<div class="pts-qnav" aria-label="Question navigator">';
-    questions.forEach(function (_, idx) {
-      const cls = idx === currentIdx ? "current" : answers[idx] !== null ? "answered" : "";
+    qOrder.forEach(function (oi, idx) {
+      const cls = idx === currentIdx ? "current" : answers[oi] !== null ? "answered" : "";
       navHtml += '<button type="button" class="pts-qpill ' + cls + '" data-goto="' + idx + '">' + (idx + 1) + '</button>';
     });
     navHtml += '</div>';
 
     let optsHtml = '<div class="pts-qopts">';
     q.opts.forEach(function (optText, i) {
-      const sel = answers[currentIdx] === i ? "selected" : "";
+      const sel = answers[origIdx] === i ? "selected" : "";
       optsHtml += '<button type="button" class="pts-opt ' + sel + '" data-pick="' + i + '">' +
         '<span class="pts-opt-key">' + keys[i] + '</span>' +
         '<span>' + escapeHtml(optText) + '</span></button>';
@@ -878,7 +885,8 @@
     });
     body.querySelectorAll("[data-pick]").forEach(function (b) {
       b.addEventListener("click", function () {
-        runnerState.answers[runnerState.currentIdx] = Number(b.getAttribute("data-pick"));
+        const qo = runnerState.qOrder && runnerState.qOrder.length === runnerState.questions.length ? runnerState.qOrder : null;
+        runnerState.answers[qo ? qo[runnerState.currentIdx] : runnerState.currentIdx] = Number(b.getAttribute("data-pick"));
         renderRunnerQuestion();
       });
     });
@@ -893,6 +901,7 @@
   async function submitActiveTest(isAuto) {
     if (!runnerState || runnerState.submitted) return;
     runnerState.submitted = true;
+    if (window.TMAAntiShare) window.TMAAntiShare.submitted();
     if (runnerState.timerId) clearInterval(runnerState.timerId);
 
     const test = runnerState.test;
@@ -938,6 +947,7 @@
             maxScore: questions.length,
             timeTakenSec: timeTakenSec,
             answersJson: JSON.stringify(answers),
+            tabSwitches: window.TMAAntiShare ? window.TMAAntiShare.tabSwitches() : 0,
           }),
         });
         const data = await res.json();
@@ -1024,6 +1034,7 @@
           if (wrap) wrap.classList.add("hidden");
           document.body.style.overflow = "";
           runnerState = null;
+          if (window.TMAAntiShare) window.TMAAntiShare.stop();
         });
       }
       bindCopyWidget(body);

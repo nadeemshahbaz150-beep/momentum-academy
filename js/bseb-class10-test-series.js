@@ -2862,7 +2862,22 @@
       }
     }, 1000);
 
+    runnerState.qOrders = {};
+    if (window.TMAAntiShare) window.TMAAntiShare.start(student);
+
     renderRunnerView();
+  }
+
+  // Per-student display order for the active paper (track-specific). order[displayPos] = original index.
+  function displayOrder(qs) {
+    const key = runnerState.track || "_";
+    if (!runnerState.qOrders) runnerState.qOrders = {};
+    if (!runnerState.qOrders[key] || runnerState.qOrders[key].length !== qs.length) {
+      runnerState.qOrders[key] = window.TMAAntiShare
+        ? window.TMAAntiShare.order(runnerState.student.passcode, runnerState.test.id, qs.length, runnerState.track || "")
+        : qs.map(function (_, i) { return i; });
+    }
+    return runnerState.qOrders[key];
   }
 
   function updateTimerDisplay() {
@@ -3119,9 +3134,11 @@
   function renderObjectivePart(body) {
     const paper = activePaper();
     const qs = paper.objective;
-    const idx = runnerState.currentIdx;
-    const q = qs[idx];
-    const selected = runnerState.answers[idx];
+    const idx = runnerState.currentIdx; // display position (per-student shuffled order)
+    const qOrder = displayOrder(qs); // answers[] stays in ORIGINAL order for scoring/Answers_JSON
+    const oi0 = qOrder[idx];
+    const q = qs[oi0];
+    const selected = runnerState.answers[oi0];
     const keys = ["A", "B", "C", "D"];
     const answeredCount = runnerState.answers.filter(function (a) { return a !== null; }).length;
     const langCls = paperLangClass(paper);
@@ -3143,9 +3160,9 @@
 
     // Quick Question Palette
     html += '<div style="display:flex;flex-wrap:wrap;gap:.35rem;margin:.85rem 0">';
-    qs.forEach(function (_, qi) {
+    qOrder.forEach(function (origQi, qi) {
       const isCur = qi === idx;
-      const isAns = runnerState.answers[qi] !== null;
+      const isAns = runnerState.answers[origQi] !== null;
       const bg = isCur ? "#0B1D3A" : (isAns ? "#DCFCE7" : "#fff");
       const col = isCur ? "#F7C948" : (isAns ? "#166534" : "#334155");
       const bdr = isCur ? "#0B1D3A" : (isAns ? "#86EFAC" : "#cbd5e1");
@@ -3171,7 +3188,7 @@
 
     body.querySelectorAll(".pts-opt").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        runnerState.answers[idx] = parseInt(btn.getAttribute("data-opt"), 10);
+        runnerState.answers[oi0] = parseInt(btn.getAttribute("data-opt"), 10);
         renderRunnerView();
       });
     });
@@ -3260,6 +3277,7 @@
     }
 
     runnerState.submitted = true;
+    if (window.TMAAntiShare) window.TMAAntiShare.submitted();
     runnerState.lastAuto = Boolean(isAuto);
     if (runnerState.timerId) clearInterval(runnerState.timerId);
 
@@ -3303,6 +3321,7 @@
             maxScore: qs.length,
             timeTakenSec: timeTakenSec,
             answersJson: JSON.stringify(runnerState.answers),
+            tabSwitches: window.TMAAntiShare ? window.TMAAntiShare.tabSwitches() : 0,
           }),
         });
         const data = await res.json();
@@ -3319,6 +3338,7 @@
   function exitRunner() {
     if (runnerState && runnerState.timerId) clearInterval(runnerState.timerId);
     runnerState = null;
+    if (window.TMAAntiShare) window.TMAAntiShare.stop();
     const wrap = document.getElementById("pts-runner-wrap");
     if (wrap) wrap.classList.add("hidden");
     document.body.style.overflow = "";

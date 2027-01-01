@@ -5137,6 +5137,9 @@
       }
     }, 1000);
 
+    runnerState.qOrder = window.TMAAntiShare ? window.TMAAntiShare.order(student.passcode, t.id, paper.objective.length) : null;
+    if (window.TMAAntiShare) window.TMAAntiShare.start(student);
+
     renderRunnerView();
   }
 
@@ -5174,9 +5177,14 @@
   function renderObjectivePart(body) {
     const p = runnerState.paper;
     const qs = p.objective;
-    const idx = runnerState.currentIdx;
-    const q = qs[idx];
-    const selected = runnerState.answers[idx];
+    const idx = runnerState.currentIdx; // display position (per-student shuffled order)
+    // qOrder[displayPos] = original question index; answers[] stays in ORIGINAL paper order,
+    // so the BSEB "first N answered in Q1-QM order" rule and Answers_JSON are unchanged.
+    const qOrder = runnerState.qOrder && runnerState.qOrder.length === qs.length
+      ? runnerState.qOrder : qs.map(function (_, i) { return i; });
+    const oi0 = qOrder[idx];
+    const q = qs[oi0];
+    const selected = runnerState.answers[oi0];
     const keys = ["A", "B", "C", "D"];
     const ev = evaluateAttemptAny(runnerState.answers, qs, p.objAttempt);
     const overLimit = ev.totalAnswered > p.objAttempt;
@@ -5191,7 +5199,7 @@
 
     html += '<div class="pts-q-card">'
       + '  <div class="pts-q-head">'
-      + '    <span class="pts-q-num">Question ' + (idx + 1) + ' of ' + qs.length + (ev.extraSet[idx] ? ' • Extra (Not Counted)' : (ev.countedSet[idx] ? ' • Counted' : '')) + '</span>'
+      + '    <span class="pts-q-num">Question ' + (idx + 1) + ' of ' + qs.length + (ev.extraSet[oi0] ? ' • Extra (Not Counted)' : (ev.countedSet[oi0] ? ' • Counted' : '')) + '</span>'
       + '    <span class="pts-q-sec">Section A • Objective MCQ (1 Mark)</span>'
       + '  </div>'
       + '  <div class="pts-q-text">' + escapeHtml(q.q) + '</div>'
@@ -5208,10 +5216,10 @@
 
     // Question Palette
     html += '<div style="display:flex;flex-wrap:wrap;gap:.35rem;margin:.85rem 0">';
-    qs.forEach(function (_, qi) {
+    qOrder.forEach(function (origQi, qi) {
       const isCur = qi === idx;
-      const isCounted = Boolean(ev.countedSet[qi]);
-      const isExtra = Boolean(ev.extraSet[qi]);
+      const isCounted = Boolean(ev.countedSet[origQi]);
+      const isExtra = Boolean(ev.extraSet[origQi]);
       let bg = "#f1f5f9", fg = "#0B1D3A", bd = "#cbd5e1";
       if (isCur) { bg = "#0B1D3A"; fg = "#fff"; bd = "#0B1D3A"; }
       else if (isCounted) { bg = "#dcfce7"; fg = "#166534"; bd = "#86efac"; }
@@ -5237,12 +5245,12 @@
 
     body.querySelectorAll("[data-opt]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        runnerState.answers[idx] = Number(btn.getAttribute("data-opt"));
+        runnerState.answers[oi0] = Number(btn.getAttribute("data-opt"));
         renderRunnerView();
       });
     });
     const clearBtn = body.querySelector("#pts-clear-opt");
-    if (clearBtn) clearBtn.addEventListener("click", function () { runnerState.answers[idx] = null; renderRunnerView(); });
+    if (clearBtn) clearBtn.addEventListener("click", function () { runnerState.answers[oi0] = null; renderRunnerView(); });
     body.querySelectorAll("[data-qjump]").forEach(function (btn) {
       btn.addEventListener("click", function () { runnerState.currentIdx = Number(btn.getAttribute("data-qjump")); renderRunnerView(); });
     });
@@ -5452,6 +5460,7 @@
     if (runnerState.timerId) clearInterval(runnerState.timerId);
     const timeTakenSec = Math.round((Date.now() - runnerState.startedAt) / 1000);
     runnerState.submitted = true;
+    if (window.TMAAntiShare) window.TMAAntiShare.submitted();
     runnerState.evalResult = ev;
 
     saveLocalAttempt(s.passcode, t.id, {
@@ -5485,6 +5494,7 @@
             maxScore: ev.maxScore,
             timeTakenSec: timeTakenSec,
             answersJson: JSON.stringify(runnerState.answers),
+            tabSwitches: window.TMAAntiShare ? window.TMAAntiShare.tabSwitches() : 0,
           }),
         });
         const data = await res.json();
@@ -5501,6 +5511,7 @@
   function exitRunner() {
     if (runnerState && runnerState.timerId) clearInterval(runnerState.timerId);
     runnerState = null;
+    if (window.TMAAntiShare) window.TMAAntiShare.stop();
     const wrap = document.getElementById("pts-runner-wrap");
     if (wrap) wrap.classList.add("hidden");
     document.body.style.overflow = "";
