@@ -164,10 +164,25 @@
     return st.active && !st.submitted && w && !w.classList.contains("hidden");
   }
 
+  function isFileControl(t) {
+    if (!t || !t.closest) return false;
+    var lab = t.closest('input[type="file"], label');
+    if (!lab) return false;
+    if (lab.tagName === "INPUT") return true;
+    if (lab.querySelector('input[type="file"]')) return true;
+    var f = lab.htmlFor && document.getElementById(lab.htmlFor);
+    return Boolean(f && f.type === "file");
+  }
+
   function fileDialogOpen() {
     if (Date.now() < st.fileDialogUntil) return true;
     var ae = document.activeElement;
     return Boolean(ae && ae.tagName === "INPUT" && ae.type === "file");
+  }
+
+  function markFileDialog() {
+    // Camera / gallery can stay open for several minutes while the student photographs pages.
+    st.fileDialogUntil = Date.now() + 10 * 60000;
   }
 
   function leave(fromVisibility) {
@@ -226,22 +241,24 @@
         if (w && !w.classList.contains("hidden")) e.preventDefault();
       }
     }, true);
-    // Remember when the student opens the file picker for the copy upload.
-    document.addEventListener("click", function (e) {
-      var t = e.target;
-      if (t && t.closest && t.closest('input[type="file"], label')) {
-        var lab = t.closest('input[type="file"], label');
-        if (lab.tagName === "INPUT" || lab.querySelector('input[type="file"]') || (lab.htmlFor && document.getElementById(lab.htmlFor) && document.getElementById(lab.htmlFor).type === "file")) {
-          st.fileDialogUntil = Date.now() + 120000;
-        }
-      }
+    // Remember when the student opens the file picker / camera for the copy upload.
+    // pointerdown/touchstart come BEFORE the picker opens, so the flag is set even if the
+    // phone hides the page before the click event fires.
+    ["pointerdown", "touchstart", "mousedown", "click"].forEach(function (type) {
+      document.addEventListener(type, function (e) {
+        if (isFileControl(e.target)) markFileDialog();
+      }, true);
+    });
+    document.addEventListener("cancel", function (e) {
+      // Picker closed without choosing: keep a short grace for the return-to-page events.
+      if (e.target && e.target.tagName === "INPUT" && e.target.type === "file") st.fileDialogUntil = Date.now() + 5000;
     }, true);
     document.addEventListener("change", function (e) {
-      if (e.target && e.target.tagName === "INPUT" && e.target.type === "file") st.fileDialogUntil = 0;
+      if (e.target && e.target.tagName === "INPUT" && e.target.type === "file") st.fileDialogUntil = Date.now() + 5000;
     }, true);
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden") leave(true);
-      else { st.fileDialogUntil = 0; back(); }
+      else { back(); }
     });
     global.addEventListener("blur", function () {
       // Ignore blur caused by focus moving into an iframe inside the page.
