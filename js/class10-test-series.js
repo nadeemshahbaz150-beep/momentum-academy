@@ -709,7 +709,7 @@
       '<p class="pts-copy-help">Apni handwritten copy ki saaf photos yahin upload kijiye (ek saath kai photos chun sakte hain, maximum ' + MAX_COPY_FILES + '). ' +
       'Badi camera photo bhi chalega — page use apne aap chhota kar deta hai. Pehle page par apna Name, Phone aur Passcode likhiye. ' +
       '<strong>WhatsApp par kuch bhejne ki zarurat nahi hai.</strong></p>' +
-      '<label class="pts-file-pick">📷 Copy ki photos / PDF chuniye<input id="pts-copy-input" type="file" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple' + (busy ? " disabled" : "") + '></label>' +
+      '<label class="pts-file-pick" style="display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;width:100%;max-width:640px;min-width:0">📷 Copy ki photos / PDF chuniye<input id="pts-copy-input" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0" type="file" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple' + (busy ? " disabled" : "") + '></label>' +
       list +
       '<div class="pts-copy-actions">' +
       '<button type="button" class="btn btn-navy" id="pts-upload-copy"' + (uploadDisabled ? " disabled" : "") + '>' + uploadLabel + '</button>' +
