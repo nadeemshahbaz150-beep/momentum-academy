@@ -569,7 +569,7 @@
         setUploadNote(runnerState.uploadNote, "info");
       }
     }
-    restoreCopyFiles(runnerState);
+    runnerState.copyRestorePromise = restoreCopyFiles(runnerState);
     saveProgress();
     updateTimerDisplay();
     if (runnerState.remainingSec <= 0) {
@@ -634,7 +634,7 @@
   //  - no WhatsApp step: everything is uploaded on this page
   // ---------------------------------------------------------------------------
   const MAX_COPY_FILE_BYTES = 5 * 1024 * 1024; // backend v7 limit per file (after compression)
-  const MAX_COPY_FILES = 8;
+  const MAX_COPY_FILES = 15; // backend v7 limit of 8 applies per request; each request sends one page
   const COPY_IMG_MAX_SIDE = 1600;
   const COPY_IMG_QUALITY = 0.72;
   const COPY_UPLOAD_TRIES = 3;
@@ -665,55 +665,70 @@
     return /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(file.name || "") || !file.type;
   }
 
-  function copyStatusText(item) {
-    if (item.status === "done") return "Upload ho gayi ✓";
-    if (item.status === "uploading") return "Upload ho rahi hai…";
-    if (item.status === "failed") return "Upload nahi hui" + (item.error ? " (" + item.error + ")" : "");
-    return "Abhi upload nahi hui";
+  let copyIdCounter = 0;
+  function newCopyId() {
+    copyIdCounter += 1;
+    return Date.now().toString(36) + "_" + copyIdCounter + "_" + Math.random().toString(36).slice(2, 7);
   }
+
+  function copyStatusText(item) {
+    if (item.status === "done") return runnerState && runnerState.student.mode === "demo" ? "Demo: photo add ho gayi ✓" : "Upload ho gayi ✓";
+    if (item.status === "uploading") return "Upload ho rahi hai…" + (item.retrying ? " (dobara koshish)" : "");
+    if (item.status === "failed") return "Upload nahi hui" + (item.error ? " (" + item.error + ")" : "");
+    return "Waiting — upload ki baari ka intezaar hai";
+  }
+
+  function copyListHtml() {
+    const files = runnerState.files || [];
+    if (!files.length) return '<p class="pts-file-empty">Abhi koi photo add nahi ki gayi hai.</p>';
+    let list = '<ol class="pts-file-list" aria-label="Copy ke pages">';
+    files.forEach(function (item, idx) {
+      const thumb = item.preview
+        ? '<img src="' + item.preview + '" alt="Page ' + (idx + 1) + '" style="flex:0 0 52px">'
+        : '<span class="pts-file-pdf" style="flex:0 0 52px">' + (item.kind === "pdf" ? "PDF" : "Photo") + '</span>';
+      const color = item.status === "done" ? "#15803d" : item.status === "failed" ? "#b91c1c" : "#475569";
+      const locked = runnerState.submitting || item.status === "uploading";
+      list += '<li class="pts-copy-page" data-copy-id="' + escapeHtml(item.id) + '" data-status="' + item.status + '">' + thumb +
+        '<span class="pts-file-meta"><strong>Page ' + (idx + 1) + (item.kind === "pdf" ? " (PDF)" : "") + '</strong>' +
+        '<span style="font-size:.82rem;font-weight:700;color:' + color + '">' + escapeHtml(copyStatusText(item)) + '</span>' +
+        (item.status === "failed" ? '<button type="button" class="btn btn-navy" data-retry-file="' + escapeHtml(item.id) + '" style="align-self:flex-start;margin-top:.4rem;padding:.35rem .65rem;font-size:.82rem"' + (runnerState.submitting ? " disabled" : "") + '>Dobara upload karein (Retry)</button>' : '') +
+        '</span>' +
+        '<button type="button" class="pts-file-remove" data-remove-file="' + escapeHtml(item.id) + '" aria-label="Page ' + (idx + 1) + ' hata dein" style="width:auto;min-width:74px;height:auto;min-height:38px;padding:.35rem .45rem;border-radius:10px;font-size:.78rem;flex:0 0 auto;background:#fff"' + (locked ? " disabled" : "") + '>❌ hata dein</button>' +
+        '</li>';
+    });
+    list += "</ol>";
+    if (runnerState.removedCopies && runnerState.removedCopies.some(function (r) { return r.status === "failed"; })) {
+      list += '<p class="pts-alert err">Hatai gayi photo ki jaankari Sir ko nahi pahunchi. <button type="button" class="btn btn-navy" data-retry-removal style="padding:.35rem .65rem;font-size:.82rem">Dobara bhejein</button></p>';
+    }
+    return list;
+  }
+
+  function copyAddLabel() {
+    const n = runnerState.files.length;
+    if (n >= MAX_COPY_FILES) return "Maximum " + MAX_COPY_FILES + " pages add ho gaye";
+    return "📷 Photo add karein (Page " + (n + 1) + ")";
+  }
+
+  const hiddenCopyInput = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;";
 
   function copyWidgetHtml() {
     const files = runnerState.files || [];
-    const busy = Boolean(runnerState.uploading || runnerState.submitting);
-    let list = "";
-    if (files.length) {
-      list = '<ul class="pts-file-list">';
-      files.forEach(function (item, idx) {
-        const thumb = item.preview
-          ? '<img src="' + item.preview + '" alt="">'
-          : '<span class="pts-file-pdf">PDF</span>';
-        const sizeText = item.uploadSize && item.kind !== "pdf" ? formatBytes(item.uploadSize) + " (photo chhoti karke)" : formatBytes(item.size);
-        const color = item.status === "done" ? "#15803d" : item.status === "failed" ? "#b91c1c" : "#475569";
-        list += '<li>' + thumb +
-          '<span class="pts-file-meta"><strong>' + escapeHtml(item.name) + '</strong><span>' + sizeText + '</span>' +
-          '<span style="font-size:.82rem;font-weight:700;color:' + color + '">' + escapeHtml(copyStatusText(item)) + '</span></span>' +
-          (item.status === "done" || busy ? "" : '<button type="button" class="pts-file-remove" data-remove-file="' + idx + '" aria-label="Remove ' + escapeHtml(item.name) + '">×</button>') +
-          '</li>';
-      });
-      list += "</ul>";
-    } else {
-      list = '<p class="pts-file-empty">Abhi koi photo nahi chuni gayi hai.</p>';
-    }
-    const pending = files.filter(function (f) { return f.status !== "done"; }).length;
-    const failed = files.filter(function (f) { return f.status === "failed"; }).length;
+    const locked = Boolean(runnerState.submitting || files.length >= MAX_COPY_FILES);
     const note = runnerState.uploadNote
       ? '<p class="pts-alert ' + (runnerState.uploadNoteType || "info") + '" id="pts-upload-status">' + escapeHtml(runnerState.uploadNote) + '</p>'
       : '<p class="pts-alert info hidden" id="pts-upload-status"></p>';
-    let uploadLabel = "Copy Upload Karein";
-    if (runnerState.uploading) uploadLabel = "Upload ho raha hai…";
-    else if (files.length && !pending) uploadLabel = "Saari photos upload ho gayi ✓";
-    else if (failed) uploadLabel = "Dobara upload karein (Retry)";
-    const uploadDisabled = busy || (files.length > 0 && pending === 0);
     return '<div class="pts-copy-widget" id="pts-copy-widget">' +
       '<h3>Part B — Handwritten Copy Upload</h3>' +
-      '<p class="pts-copy-help">Apni handwritten copy ki saaf photos yahin upload kijiye (ek saath kai photos chun sakte hain, maximum ' + MAX_COPY_FILES + '). ' +
-      'Badi camera photo bhi chalega — page use apne aap chhota kar deta hai. Pehle page par apna Name, Phone aur Passcode likhiye. ' +
-      '<strong>WhatsApp par kuch bhejne ki zarurat nahi hai.</strong></p>' +
-      '<label class="pts-file-pick" style="display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;width:100%;max-width:640px;min-width:0">📷 Copy ki photos / PDF chuniye<input id="pts-copy-input" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0" type="file" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple' + (busy ? " disabled" : "") + '></label>' +
-      list +
-      '<div class="pts-copy-actions">' +
-      '<button type="button" class="btn btn-navy" id="pts-upload-copy"' + (uploadDisabled ? " disabled" : "") + '>' + uploadLabel + '</button>' +
-      '</div>' + note +
+      '<p class="pts-copy-help"><strong>Copy ke har page ki alag photo lein, saaf roshni mein.</strong><br>' +
+      'Ek baar mein ek page ki photo add kijiye (maximum ' + MAX_COPY_FILES + ' pages). Photo add karte hi apne aap upload ho jayegi. ' +
+      'Pehle page par apna Name, Phone aur Passcode likhiye. WhatsApp par kuch bhejne ki zarurat nahi hai.</p>' +
+      '<div id="pts-copy-list">' + copyListHtml() + '</div>' +
+      '<label class="pts-file-pick" id="pts-copy-add" for="pts-copy-input" style="position:relative;display:flex;justify-content:center;align-items:center;text-align:center;box-sizing:border-box;width:100%;max-width:640px;min-width:0;min-height:54px;margin-top:.8rem;background:#0B1D3A;color:#fff;border:2px solid #0B1D3A;font-size:1.05rem' + (locked ? ";opacity:.55" : "") + '">' +
+      '<span id="pts-copy-add-text">' + copyAddLabel() + '</span>' +
+      '<input id="pts-copy-input" type="file" accept="image/*" style="' + hiddenCopyInput + '"' + (locked ? " disabled" : "") + '></label>' +
+      '<label class="pts-copy-pdf" for="pts-copy-pdf" style="position:relative;display:inline-block;margin:.7rem 0 0;color:#475569;text-decoration:underline;font-size:.85rem;cursor:pointer">PDF hai? PDF add karein' +
+      '<input id="pts-copy-pdf" type="file" accept=".pdf,application/pdf" style="' + hiddenCopyInput + '"' + (locked ? " disabled" : "") + '></label>' +
+      note +
       '</div>';
   }
 
@@ -728,66 +743,116 @@
     }
   }
 
-  function bindCopyWidget(body) {
-    const input = body.querySelector("#pts-copy-input");
-    if (input) {
-      input.addEventListener("change", function () {
-        const chosen = Array.from(input.files || []);
-        const problems = [];
-        chosen.forEach(function (file) {
-          if (runnerState.files.length >= MAX_COPY_FILES) {
-            problems.push("Ek test mein maximum " + MAX_COPY_FILES + " photos / files upload ho sakti hain.");
-            return;
-          }
-          if (isPdfFile(file)) {
-            if (file.size > MAX_COPY_FILE_BYTES) {
-              problems.push(file.name + " PDF 5 MB se badi hai. PDF ki jagah copy ki photos chuniye.");
-              return;
-            }
-            runnerState.files.push({ file: file, name: file.name, size: file.size, type: "application/pdf", kind: "pdf", preview: "", status: "pending" });
-            return;
-          }
-          if (!isImageFile(file)) {
-            problems.push(file.name + " photo ya PDF nahi hai. Kripya copy ki photo chuniye.");
-            return;
-          }
-          let preview = "";
-          try { preview = URL.createObjectURL(file); } catch (e) {}
-          runnerState.files.push({ file: file, name: file.name, size: file.size, type: file.type || "", kind: "image", preview: preview, status: "pending" });
-        });
-        runnerState.uploadNote = problems.join(" ");
-        runnerState.uploadNoteType = problems.length ? "err" : "info";
-        if (!problems.length && chosen.length) {
-          runnerState.uploadNote = runnerState.submitted
-            ? "Photo chun li gayi. Ab \"Copy Upload Karein\" dabaiye."
-            : "Photo chun li gayi. \"Copy Upload Karein\" dabakar abhi upload kar sakte hain, ya \"Submit Test\" dabane par ye apne aap upload ho jayegi.";
-        }
-        saveCopyFiles();
-        refreshCopyHost();
-      });
+  async function waitForCopyRestore(state) {
+    if (state && state.copyRestorePromise) {
+      try { await state.copyRestorePromise; } catch (e) {}
     }
-    body.querySelectorAll("[data-remove-file]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        if (runnerState.uploading || runnerState.submitting) return;
-        const idx = Number(btn.getAttribute("data-remove-file"));
-        const item = runnerState.files[idx];
-        if (!item || item.status === "done") return;
-        if (item.preview && item.preview.indexOf("blob:") === 0) URL.revokeObjectURL(item.preview);
-        runnerState.files.splice(idx, 1);
-        setUploadNote("", "info");
-        saveCopyFiles();
-        refreshCopyHost();
-      });
-    });
-    const uploadBtn = body.querySelector("#pts-upload-copy");
-    if (uploadBtn) uploadBtn.addEventListener("click", function () { uploadHandwrittenCopy(); });
   }
 
+  function bindCopyList(body) {
+    body.querySelectorAll("[data-remove-file]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (!runnerState || runnerState.submitting) return;
+        const idx = runnerState.files.findIndex(function (f) { return f.id === btn.getAttribute("data-remove-file"); });
+        if (idx < 0) return;
+        const item = runnerState.files[idx];
+        if (item.status === "uploading") return;
+        if (!window.confirm("Page " + (idx + 1) + " ki photo hata dein?")) return;
+        const currentIdx = runnerState.files.indexOf(item);
+        if (currentIdx < 0 || item.status === "uploading") return;
+        runnerState.files.splice(currentIdx, 1);
+        if (item.preview && item.preview.indexOf("blob:") === 0) URL.revokeObjectURL(item.preview);
+        if (item.sentName && runnerState.student.mode !== "demo") {
+          if (!runnerState.removedCopies) runnerState.removedCopies = [];
+          runnerState.removedCopies.push({ id: item.id, name: item.sentName, status: "pending" });
+        }
+        setUploadNote("Page " + (idx + 1) + " hata diya gaya.", "info");
+        saveCopyFiles();
+        refreshCopyHost();
+        runCopyQueue();
+      });
+    });
+    body.querySelectorAll("[data-retry-file]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (!runnerState || runnerState.submitting) return;
+        const item = runnerState.files.find(function (f) { return f.id === btn.getAttribute("data-retry-file"); });
+        if (!item || item.status !== "failed") return;
+        item.status = "pending";
+        item.error = "";
+        saveCopyFiles();
+        refreshCopyHost();
+        runCopyQueue();
+      });
+    });
+    const removalRetry = body.querySelector("[data-retry-removal]");
+    if (removalRetry) removalRetry.addEventListener("click", function () {
+      (runnerState.removedCopies || []).forEach(function (r) { if (r.status === "failed") r.status = "pending"; });
+      saveCopyFiles();
+      runCopyQueue();
+    });
+  }
+
+  function bindCopyWidget(body) {
+    ["#pts-copy-input", "#pts-copy-pdf"].forEach(function (selector) {
+      const input = body.querySelector(selector);
+      if (!input) return;
+      ["focus"].forEach(function (ev) {
+        input.addEventListener(ev, function () { input.parentNode.style.outline = "3px solid #F2C46D"; });
+      });
+      input.addEventListener("blur", function () { input.parentNode.style.outline = ""; });
+      input.addEventListener("change", async function () {
+        const state = runnerState;
+        const file = input.files && input.files[0];
+        input.value = ""; // allow selecting the same photo again after removing it
+        if (!file || !state) return;
+        await waitForCopyRestore(state);
+        if (runnerState !== state || state.submitting) return;
+        if (state.files.length >= MAX_COPY_FILES) {
+          setUploadNote("Ek test mein maximum " + MAX_COPY_FILES + " pages add ho sakte hain.", "err");
+          return;
+        }
+        const id = newCopyId();
+        if (isPdfFile(file)) {
+          if (file.size > MAX_COPY_FILE_BYTES) {
+            setUploadNote("Yeh PDF 5 MB se badi hai. PDF ki jagah copy ki photos add kijiye.", "err");
+            return;
+          }
+          state.files.push({ id: id, file: file, name: file.name, size: file.size, type: "application/pdf", kind: "pdf", preview: "", status: "pending" });
+        } else if (isImageFile(file)) {
+          let preview = "";
+          try { preview = URL.createObjectURL(file); } catch (e) {}
+          state.files.push({ id: id, file: file, name: file.name, size: file.size, type: file.type || "", kind: "image", preview: preview, status: "pending" });
+        } else {
+          setUploadNote("Yeh photo nahi hai. Kripya copy ke page ki photo chuniye.", "err");
+          return;
+        }
+        setUploadNote("Page " + state.files.length + " add ho gaya.", "info");
+        saveProgress();
+        saveCopyFiles();
+        refreshCopyHost();
+        runCopyQueue();
+      });
+    });
+    bindCopyList(body);
+  }
+
+  // Update only the photo list, keeping the file input untouched while a picker may be open.
   function refreshCopyHost() {
     if (!runnerState) return;
-    if (runnerState.submitted) renderResultScreen(runnerState.lastAuto, runnerState.lastSyncNote);
-    else if (runnerState.view === "B") renderSubjectivePart();
-    else renderRunnerQuestion();
+    const widget = document.getElementById("pts-copy-widget");
+    if (!widget) return;
+    const list = widget.querySelector("#pts-copy-list");
+    if (list) {
+      list.innerHTML = copyListHtml();
+      bindCopyList(list);
+    }
+    const locked = Boolean(runnerState.submitting || runnerState.files.length >= MAX_COPY_FILES);
+    const text = widget.querySelector("#pts-copy-add-text");
+    if (text) text.textContent = copyAddLabel();
+    widget.querySelectorAll('input[type="file"]').forEach(function (input) { input.disabled = locked; });
+    const add = widget.querySelector("#pts-copy-add");
+    if (add) add.style.opacity = locked ? ".55" : "";
+    setUploadNote(runnerState.uploadNote, runnerState.uploadNoteType);
   }
 
   function blobToBase64(blob) {
@@ -909,9 +974,108 @@
     }
   }
 
+  let copyStorageChain = Promise.resolve();
+
+  function saveCopyFiles(target) {
+    const state = target || runnerState;
+    if (!state || state.copyRestoring) return;
+    const key = progressKey(state.student.passcode, state.test.id);
+    const list = state.files.map(function (f) {
+      return {
+        id: f.id, blob: f.file, name: f.name, size: f.size, type: f.type, kind: f.kind,
+        status: f.status === "done" ? "done" : f.status === "failed" ? "failed" : "pending",
+        error: f.error || "", uploadSize: f.uploadSize || 0, sentName: f.sentName || ""
+      };
+    });
+    const removed = (state.removedCopies || []).map(function (r) { return { id: r.id, name: r.name, status: r.status === "done" ? "done" : "pending" }; });
+    copyStorageChain = copyStorageChain.then(async function () {
+      // Keep completed uploads too, so a reload during the test restores every page.
+      await idbSet(key, list);
+      await idbSet(key + "::removed", removed);
+    }).catch(function () {});
+  }
+
+  async function restoreCopyFiles(state) {
+    state.copyRestoring = true;
+    const key = progressKey(state.student.passcode, state.test.id);
+    try {
+      await copyStorageChain;
+      const saved = await idbGet(key);
+      const removed = await idbGet(key + "::removed");
+      state.removedCopies = Array.isArray(removed) ? removed.filter(function (r) { return r.status !== "done"; }) : [];
+      if (Array.isArray(saved) && saved.length) {
+        const restored = saved.map(function (s) {
+          let preview = "";
+          if (s.kind === "image") { try { preview = URL.createObjectURL(s.blob); } catch (e) {} }
+          return {
+            id: s.id || newCopyId(), file: s.blob, name: s.name, size: s.size, type: s.type, kind: s.kind,
+            preview: preview, status: s.status === "done" ? "done" : "pending",
+            error: "", uploadSize: s.uploadSize || 0, sentName: s.sentName || ""
+          };
+        });
+        state.files = restored.concat(state.files);
+      }
+    } finally {
+      state.copyRestoring = false;
+    }
+    if (runnerState === state) {
+      refreshCopyHost();
+      if (!state.submitting && (!state.submitted || state.files.some(function (f) { return f.status === "pending"; }))) {
+        if (!state.submitted) runCopyQueue();
+      }
+    }
+  }
+
+  function removalNotice(name) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 420;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#b91c1c";
+    ctx.font = "bold 44px Arial, sans-serif";
+    ctx.fillText("REMOVED PHOTO - DO NOT CHECK", 50, 110);
+    ctx.fillStyle = "#111111";
+    ctx.font = "30px Arial, sans-serif";
+    ctx.fillText("The student removed this photo from the test:", 50, 210);
+    ctx.font = "26px Arial, sans-serif";
+    ctx.fillText(String(name).slice(0, 75), 50, 280);
+    return canvasToJpegBlob(canvas, 0.8);
+  }
+
+  async function sendRemovalNotice(state, removal) {
+    removal.status = "uploading";
+    try {
+      const blob = await removalNotice(removal.name);
+      const data = await blobToBase64(blob);
+      for (let attempt = 1; attempt <= COPY_UPLOAD_TRIES; attempt++) {
+        try {
+          const res = await postJson({
+            action: "upload_copy",
+            passcode: state.student.passcode,
+            studentName: state.student.name,
+            phone: state.student.phone,
+            testId: state.test.id,
+            testTitle: state.test.title,
+            files: [{ name: "HATAI_GAYI_" + removal.name.replace(/\.[^.]+$/, "") + ".jpg", mimeType: "image/jpeg", data: data }]
+          }, COPY_UPLOAD_TIMEOUT_MS);
+          if (res && res.ok) {
+            state.removedCopies = state.removedCopies.filter(function (r) { return r !== removal; });
+            return;
+          }
+        } catch (e) {}
+        if (attempt < COPY_UPLOAD_TRIES && !state.submitting) await sleep(1500 * attempt);
+        else if (state.submitting) break;
+      }
+    } catch (e) {}
+    removal.status = state.submitting ? "pending" : "failed";
+  }
+
   /** Upload one photo with retries. Resolves true on success. */
-  async function uploadOneCopy(item, pageNo, onTry) {
-    const student = runnerState.student;
+  async function uploadOneCopy(item, pageNo, onTry, target) {
+    const state = target || runnerState;
+    const student = state.student;
     let prepared;
     try {
       prepared = await prepareCopyItem(item, pageNo);
@@ -920,10 +1084,40 @@
       item.error = (e && e.message) || "photo taiyaar nahi hui";
       return false;
     }
+    const number = (pageNo < 10 ? "0" : "") + pageNo;
+    if (!item.sentName) {
+      const ext = prepared.mimeType === "application/pdf" ? ".pdf" : prepared.mimeType === "image/png" ? ".png" : prepared.mimeType === "image/webp" ? ".webp" : ".jpg";
+      item.sentName = "Page_" + number + "_" + item.id + ext;
+    }
+    // Keep the smaller compressed copy on the phone as well.
+    if (item.kind === "image") {
+      item.file = prepared.blob;
+      if (prepared.blob.type) item.type = prepared.blob.type;
+      try {
+        const old = item.preview;
+        item.preview = URL.createObjectURL(prepared.blob);
+        if (old && old.indexOf("blob:") === 0) setTimeout(function () { URL.revokeObjectURL(old); }, 1000);
+      } catch (e) {}
+    }
     item.uploadSize = prepared.blob.size;
+    if (!APPS_SCRIPT_URL || student.mode === "demo") {
+      item.sentName = "";
+      item.status = "done";
+      return true;
+    }
     const data = await blobToBase64(prepared.blob);
+    saveCopyFiles(state);
+    // The final submission saves the score before any further photo request starts.
+    if (state.submitting) {
+      item.status = "pending";
+      return false;
+    }
     let lastErr = "";
     for (let attempt = 1; attempt <= COPY_UPLOAD_TRIES; attempt++) {
+      if (state.submitting) {
+        item.status = "pending";
+        return false;
+      }
       if (onTry) onTry(attempt);
       try {
         const res = await postJson({
@@ -931,86 +1125,105 @@
           passcode: student.passcode,
           studentName: student.name,
           phone: student.phone,
-          testId: runnerState.test.id,
-          testTitle: runnerState.test.title,
-          files: [{ name: prepared.name, mimeType: prepared.mimeType, data: data }],
+          testId: state.test.id,
+          testTitle: state.test.title,
+          files: [{ name: item.sentName, mimeType: prepared.mimeType, data: data }],
         }, COPY_UPLOAD_TIMEOUT_MS);
         if (res && res.ok) {
           item.status = "done";
           item.error = "";
+          item.retrying = false;
           return true;
         }
         lastErr = (res && res.message) || "server ne upload nahi liya";
-        // Permanent rejections: retrying will not help.
         if (/not unlocked|Invalid Passcode|khulega|already/i.test(lastErr)) break;
       } catch (e) {
         lastErr = (e && e.name === "AbortError") ? "time zyada lag gaya" : "internet problem";
       }
-      if (attempt < COPY_UPLOAD_TRIES) await sleep(1500 * attempt);
+      if (attempt < COPY_UPLOAD_TRIES) {
+        item.retrying = true;
+        if (runnerState === state) refreshCopyHost();
+        await sleep(1500 * attempt);
+      }
     }
+    item.retrying = false;
     item.status = "failed";
     item.error = lastErr;
     return false;
   }
 
-  /** Upload every not-yet-uploaded photo, one request per photo. */
-  async function uploadPendingCopies() {
-    if (!runnerState) return { uploaded: 0, failed: 0, skipped: true };
-    if (!APPS_SCRIPT_URL || runnerState.student.mode === "demo") {
-      runnerState.files.forEach(function (f) { if (f.status !== "done") f.status = "done"; });
-      setUploadNote("Demo mode: photos sirf preview ke liye hain, server par nahi jaati.", "info");
-      return { uploaded: 0, failed: 0, demo: true };
-    }
-    if (runnerState.uploading) return { uploaded: 0, failed: 0, busy: true };
-    runnerState.uploading = true;
-    const files = runnerState.files;
-    const todo = files.filter(function (f) { return f.status !== "done"; });
-    let uploaded = 0;
-    try {
-      for (let i = 0; i < todo.length; i++) {
-        const item = todo[i];
-        const pageNo = files.indexOf(item) + 1;
-        item.status = "uploading";
-        refreshCopyHost();
-        const ok = await uploadOneCopy(item, pageNo, function (attempt) {
-          setUploadNote("Photo " + (i + 1) + " / " + todo.length + " upload ho rahi hai" + (attempt > 1 ? " (dobara koshish " + attempt + " / " + COPY_UPLOAD_TRIES + ")" : "") + "… Page band na karein.", "info");
-        });
-        if (ok) uploaded += 1;
-        saveCopyFiles();
+  /** Sequential queue: one photo per request. Students can keep adding pages meanwhile. */
+  function runCopyQueue(target) {
+    const state = target || runnerState;
+    if (!state) return Promise.resolve();
+    if (state.queuePromise) return state.queuePromise;
+    if (state.submitting) return Promise.resolve();
+    state.uploading = true;
+    state.queuePromise = (async function () {
+      let processed = false;
+      // Start after queuePromise is assigned, so an empty queue cannot leave a stale promise.
+      await Promise.resolve();
+      try {
+        while (!state.submitting) {
+          const removal = (state.removedCopies || []).find(function (r) { return r.status === "pending"; });
+          if (removal) {
+            processed = true;
+            await sendRemovalNotice(state, removal);
+            saveCopyFiles(state);
+            continue;
+          }
+          const item = state.files.find(function (f) { return f.status === "pending"; });
+          if (!item) break;
+          processed = true;
+          item.status = "uploading";
+          item.error = "";
+          const pageNo = state.files.indexOf(item) + 1;
+          if (runnerState === state) {
+            setUploadNote("Page " + pageNo + " upload ho raha hai… Aap agla page bhi add kar sakte hain.", "info");
+            refreshCopyHost();
+          }
+          try {
+            await uploadOneCopy(item, pageNo, null, state);
+          } catch (e) {
+            item.status = "failed";
+            item.error = "photo upload nahi ho saki";
+          }
+          saveCopyFiles(state);
+          if (runnerState === state) refreshCopyHost();
+        }
+      } finally {
+        state.uploading = false;
+        state.queuePromise = null;
       }
-    } finally {
-      runnerState.uploading = false;
-    }
-    const failed = files.filter(function (f) { return f.status === "failed"; }).length;
-    const done = files.filter(function (f) { return f.status === "done"; }).length;
-    if (!files.length) {
-      setUploadNote("Kripya pehle copy ki photo chuniye.", "err");
-    } else if (failed) {
-      const heic = files.some(function (f) { return f.status === "failed" && /HEIC/.test(f.error || ""); });
-      setUploadNote(done + " photo upload hui, " + failed + " nahi hui. Internet check karke \"Dobara upload karein\" dabaiye." +
-        (heic ? " HEIC photo ke liye phone ki Camera setting mein format \"Most Compatible\" (JPG) karke dobara photo lijiye." : "") +
-        " Aapka test submit hua hai to result phir bhi save hai.", "err");
-    } else {
-      setUploadNote("Saari " + done + " photo upload ho gayi ✓ Sir ke paas pahunch gayi hain. Ab kuch aur bhejne ki zarurat nahi hai.", "info");
-    }
-    if (runnerState.submitted && !failed) idbDelete(progressKey(runnerState.student.passcode, runnerState.test.id));
-    else saveCopyFiles();
-    refreshCopyHost();
-    return { uploaded: uploaded, failed: failed };
+      if (processed && runnerState === state && !state.submitting) {
+        const failed = state.files.filter(function (f) { return f.status === "failed"; }).length;
+        const done = state.files.filter(function (f) { return f.status === "done"; }).length;
+        if (failed) {
+          const heic = state.files.some(function (f) { return f.status === "failed" && /HEIC/.test(f.error || ""); });
+          setUploadNote(done + " page upload hue, " + failed + " nahi hue. Us page ke saamne \"Dobara upload karein\" dabaiye." +
+            (heic ? " HEIC photo ke liye Camera setting mein \"Most Compatible\" (JPG) karke dobara photo lijiye." : ""), "err");
+        } else if (state.student.mode === "demo") {
+          setUploadNote("Demo mode: photos sirf preview ke liye hain, server par nahi jaati.", "info");
+        } else if (state.files.length) {
+          setUploadNote("Saare " + done + " page upload ho gaye ✓", "info");
+        }
+        refreshCopyHost();
+      }
+    })();
+    return state.queuePromise;
   }
 
-  async function uploadHandwrittenCopy() {
-    if (!runnerState || runnerState.uploading || runnerState.submitting) return;
-    if (!runnerState.files.length) {
-      setUploadNote("Kripya pehle copy ki photo chuniye.", "err");
-      refreshCopyHost();
-      return;
-    }
-    if (runnerState.files.every(function (f) { return f.status === "done"; })) {
-      setUploadNote("Saari photos pehle hi upload ho chuki hain ✓", "info");
-      return;
-    }
-    await uploadPendingCopies();
+  /** After the score is saved: wait for any current upload, then upload everything remaining. */
+  async function uploadPendingCopies() {
+    const state = runnerState;
+    if (!state) return;
+    await waitForCopyRestore(state);
+    if (state.queuePromise) await state.queuePromise;
+    state.files.forEach(function (f) {
+      if (f.status !== "done") { f.status = "pending"; f.error = ""; }
+    });
+    (state.removedCopies || []).forEach(function (r) { r.status = "pending"; });
+    await runCopyQueue(state);
   }
 
   // ---------------------------------------------------------------------------
@@ -1069,26 +1282,6 @@
     if (!db) return;
     try { db.transaction("files", "readwrite").objectStore("files").delete(key); } catch (e) {}
   }
-  function saveCopyFiles() {
-    if (!runnerState) return;
-    const key = progressKey(runnerState.student.passcode, runnerState.test.id);
-    const list = runnerState.files.map(function (f) {
-      return { blob: f.file, name: f.name, size: f.size, type: f.type, kind: f.kind, status: f.status === "done" ? "done" : "pending" };
-    });
-    idbSet(key, list);
-  }
-  async function restoreCopyFiles(state) {
-    const saved = await idbGet(progressKey(state.student.passcode, state.test.id));
-    if (!saved || !saved.length || runnerState !== state) return;
-    if (state.files.length) return; // student already chose new files
-    state.files = saved.map(function (s) {
-      let preview = "";
-      if (s.kind === "image") { try { preview = URL.createObjectURL(s.blob); } catch (e) {} }
-      return { file: s.blob, name: s.name, size: s.size, type: s.type, kind: s.kind, preview: preview, status: s.status === "done" ? "done" : "pending" };
-    });
-    refreshCopyHost();
-  }
-
   function subjectiveQuestionsOnly(showMarking) {
     const items = (runnerState && runnerState.subjectiveItems) || [];
     if (!items.length) {
@@ -1137,7 +1330,7 @@
       subjectiveQuestionsOnly() +
       copyWidgetHtml() +
       '<div class="pts-qactions"><button type="button" class="btn btn-locked" data-part="A">← Back to Part A</button>' +
-      '<button type="button" class="btn btn-gold" id="pts-submit-test"' + (runnerState.uploading ? " disabled" : "") + '>' + (runnerState.uploading ? "Photo upload ho rahi hai…" : "Submit Test") + '</button></div>' +
+      '<button type="button" class="btn btn-gold" id="pts-submit-test"' + (runnerState.submitting ? " disabled" : "") + '>' + (runnerState.submitting ? "Submit ho raha hai…" : "Submit Test") + '</button></div>' +
       '</div>';
     bindPartTabs(body);
     bindCopyWidget(body);
@@ -1307,10 +1500,6 @@
 
   async function submitActiveTest(isAuto) {
     if (!runnerState || runnerState.submitted || runnerState.submitting) return;
-    if (runnerState.uploading && !isAuto) {
-      setUploadNote("Photo upload ho rahi hai. Upload poora hone ke baad Submit Test dabaiye.", "info");
-      return;
-    }
     const pendingPhotos = runnerState.files.filter(function (f) { return f.status !== "done"; }).length;
     if (!isAuto) {
       let msg = "Kya aap test submit karna chahte hain? Submit ke baad answers badal nahi sakte.";
@@ -1318,11 +1507,7 @@
       else if (!runnerState.files.length) msg += "\n\nDhyan dein: abhi Part B copy ki koi photo nahi chuni gayi hai. Submit ke baad bhi result page par photo upload kar sakte hain.";
       if (!window.confirm(msg)) return;
     }
-    // If a photo upload is still running (timer ended), wait for it, max 2 minutes.
-    if (runnerState.uploading) {
-      const t0 = Date.now();
-      while (runnerState.uploading && Date.now() - t0 < 120000) await sleep(500);
-    }
+    // Do not wait for photo uploads here: the score must be saved first.
     if (!runnerState || runnerState.submitted) return;
     runnerState.submitting = true;
     setSubmitButtons(true, "Submit ho raha hai…");
@@ -1363,20 +1548,20 @@
     clearProgress(student.passcode, test.id);
     runnerState.lastSyncNote = syncNote;
 
-    // 2) Then upload any chosen photos that are not uploaded yet (one by one, with retries).
-    const stillPending = runnerState.files.filter(function (f) { return f.status !== "done"; }).length;
+    // 2) Then upload any photos that are not uploaded yet (one by one, with retries).
+    const state = runnerState;
+    await waitForCopyRestore(state);
+    const stillPending = state.files.filter(function (f) { return f.status !== "done"; }).length + (state.removedCopies || []).length;
     if (stillPending) {
-      runnerState.uploadNote = "Result save ho gaya. Ab copy ki photos upload ho rahi hain…";
-      runnerState.uploadNoteType = "info";
-    } else if (!runnerState.files.length) {
-      runnerState.uploadNote = "Part B copy ki photo abhi upload nahi hui hai. Neeche se copy ki photos chunkar \"Copy Upload Karein\" dabaiye.";
-      runnerState.uploadNoteType = "info";
+      state.uploadNote = "Ab baaki copy ki photos upload ho rahi hain…";
+      state.uploadNoteType = "info";
+      state.files.forEach(function (f) { if (f.status === "failed") f.status = "pending"; });
+    } else if (!state.files.length) {
+      state.uploadNote = "Part B copy ki photo abhi add nahi hui hai. Neeche \"📷 Photo add karein (Page 1)\" dabakar photos add kijiye.";
+      state.uploadNoteType = "info";
     }
-    renderResultScreen(isAuto, syncNote);
-    if (stillPending) {
-      // keep a copy of the photos until they are uploaded, in case the page closes
-      await uploadPendingCopies();
-    }
+    if (runnerState === state) renderResultScreen(isAuto, syncNote);
+    await uploadPendingCopies();
   }
 
   function renderResultScreen(isAuto, syncNote) {
@@ -1433,6 +1618,15 @@
       const closeBtn = document.getElementById("pts-close-runner");
       if (closeBtn) {
         closeBtn.addEventListener("click", function () {
+          if (runnerState && (runnerState.uploading || runnerState.syncFailed || runnerState.files.some(function (f) { return f.status !== "done"; }) || (runnerState.removedCopies || []).length)) {
+            if (!window.confirm("Kuch result ya photos abhi save nahi hue hain. Phir bhi wapas jaana hai?")) return;
+          }
+          if (runnerState && !runnerState.syncFailed) {
+            const closeKey = progressKey(runnerState.student.passcode, runnerState.test.id);
+            copyStorageChain = copyStorageChain.then(function () {
+              return Promise.all([idbDelete(closeKey), idbDelete(closeKey + "::removed")]);
+            }).catch(function () {});
+          }
           const wrap = document.getElementById("pts-runner-wrap");
           if (wrap) wrap.classList.add("hidden");
           document.body.style.overflow = "";
