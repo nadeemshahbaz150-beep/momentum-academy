@@ -634,7 +634,7 @@
   //  - no WhatsApp step: everything is uploaded on this page
   // ---------------------------------------------------------------------------
   const MAX_COPY_FILE_BYTES = 5 * 1024 * 1024; // backend v7 limit per file (after compression)
-  const MAX_COPY_FILES = 15; // backend v7 limit of 8 applies per request; each request sends one page
+  const MAX_COPY_FILES = 25; // backend v7 limit of 8 applies per request; each request sends one page
   const COPY_IMG_MAX_SIDE = 1600;
   const COPY_IMG_QUALITY = 0.72;
   const COPY_UPLOAD_TRIES = 3;
